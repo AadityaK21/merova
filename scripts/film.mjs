@@ -1,0 +1,5 @@
+// The whole journey as contact sheets: node scripts/film.mjs <out> <from vh> <to vh> <frames> [w] [h]
+import { chromium } from 'playwright-core';
+const [out = 'film', a = 0, z = 19.8, n = 60, w = 1440, h = 900] = process.argv.slice(2), b = await chromium.launch({ executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--force_high_performance_gpu'] });
+const p = await (await b.newContext({ viewport: { width: +w, height: +h } })).newPage(); p.on('pageerror', e => console.log('ERR', e.message)); await p.goto((process.env.URL || 'http://localhost:5180/') + '?hold'); await p.waitForFunction(() => window.ready && window.__live, null, { timeout: 25000 }); await p.addStyleTag({ content: '.lift-ride{display:none!important}' });
+for (let i = 0; i < +n; i++) { const s = (+a + (+z - +a) * i / (+n - 1)) * +h; await p.evaluate(([s, first]) => window.__go(s, first ? 120 : 4), [s, i === 0]); await p.screenshot({ path: `.shots/${out}-${String(i).padStart(3, '0')}.jpg`, type: 'jpeg', quality: 78 }); } await b.close();

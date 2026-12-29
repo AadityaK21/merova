@@ -1,0 +1,29 @@
+{
+  "name": "merova-site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite --port 5180",
+    "bake": "node scripts/bake.mjs",
+    "type": "node scripts/cut.mjs",
+    "build": "vite build",
+    "preview": "vite preview --port 5181"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "@fontsource-variable/anek-latin": "^6.0.1",
+    "lenis": "^1.3.32",
+    "n8ao": "^2.1.2",
+    "postprocessing": "^6.39.6",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "opentype.js": "^2.0.2",
+    "playwright-core": "^1.66.1",
+    "vite": "^8.4.6",
+    "wawoff2": "^2.0.1"
+  }
+}

@@ -1,11 +1,11 @@
 {
   "name": "Merova",
   "short_name": "Merova",
-  "description": "Simple apps for everyday life.",
+  "description": "A one-person digital studio in India.",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#0C0C0D",
-  "theme_color": "#0C0C0D",
+  "background_color": "#ee8e0c",
+  "theme_color": "#ee8e0c",
   "icons": [
     { "src": "/assets/brand/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/assets/brand/icon-512.png", "sizes": "512x512", "type": "image/png" },

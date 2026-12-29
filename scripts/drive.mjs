@@ -1,0 +1,13 @@
+// Real loop, real wheel events: node scripts/drive.mjs [w] [h] [query] ; prints frame times per floor and saves frames
+import { chromium } from 'playwright-core';
+const [w = 1440, h = 900, query = '', dpr = 1] = process.argv.slice(2);
+const b = await chromium.launch({ headless: !process.env.HEAD, executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', ...(process.env.LOW ? ['--force_low_power_gpu'] : ['--force_high_performance_gpu'])] });
+const mobile = +w < 760, ctx = await b.newContext({ viewport: { width: +w, height: +h }, deviceScaleFactor: +dpr, ...(mobile ? { hasTouch: true, isMobile: true } : {}) }), p = await ctx.newPage();
+p.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/X3595|GPU stall/.test(m.text())) console.log(m.type(), m.text().slice(0, 400)); }); p.on('pageerror', e => console.log('PAGEERROR', e.stack?.slice(0, 700)));
+const t0 = Date.now(); await p.goto((process.env.URL || 'http://localhost:5180/') + '?' + query); await p.waitForFunction(() => window.ready, null, { timeout: 25000 }); console.log('ready ms', Date.now() - t0);
+console.log('gpu', await p.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'), e = g.getExtension('WEBGL_debug_renderer_info'); return g.getParameter(e.UNMASKED_RENDERER_WEBGL); }));
+await p.waitForTimeout(1500);
+await p.evaluate(() => { const F = window.__ft = {}; let l = performance.now(); const f = n => { const { S } = window.__d(), k = S.st ? S.st.i + (S.st.drop ? 'd' : '') : '-'; (F[k] ||= []).push(n - l); l = n; requestAnimationFrame(f); }; requestAnimationFrame(f); });
+await p.mouse.move(+w * .6, +h * .7); let n = 0; const total = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight), step = +(process.env.STEP || 110); const marks = [.3, .52, .68, .78, .82, .84, .86, .9]; const T = Date.now();
+for (let y = 0; y < total && Date.now() - T < 45000; y += step) { await p.mouse.wheel(0, step); await p.waitForTimeout(16); const f = y / total; if (!process.env.NOSHOT && marks.length && f > marks[0]) { marks.shift(); await p.screenshot({ path: `.shots/drive-${n++}.jpg`, type: 'jpeg', quality: 80 }); } }
+await p.waitForTimeout(900); console.log(JSON.stringify(await p.evaluate(() => { const o = {}; for (const [k, a] of Object.entries(window.__ft)) { const s = a.slice().sort((x, y) => x - y); o[k] = `${s[s.length >> 1].toFixed(1)}ms med, p95 ${s[Math.floor(s.length * .95)].toFixed(1)}, max ${s.at(-1).toFixed(0)} (${s.length})`; } return { ...o, dpr: window.__d().W.dpr, ao: window.__d().W.ao?.enabled }; }), null, 1)); console.log('shots', n); await b.close();

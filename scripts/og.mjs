@@ -1,0 +1,4 @@
+// The share image is a photograph of the real roof: node scripts/og.mjs (dev server running)
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--force_high_performance_gpu'] }), p = await (await b.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 })).newPage();
+await p.goto((process.env.URL || 'http://localhost:5180/') + '?hold'); await p.waitForFunction(() => window.ready, null, { timeout: 20000 }); await p.addStyleTag({ content: '.lift,.bar__end,.pin,.lift-ride{display:none!important}#roof .cap{font-size:25px!important}' }); await p.evaluate(() => window.__go(0, 240)); await p.waitForTimeout(500); await p.screenshot({ path: 'public/assets/og/building.jpg', type: 'jpeg', quality: 90 }); await b.close();

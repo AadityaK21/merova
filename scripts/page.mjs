@@ -1,0 +1,9 @@
+// node scripts/page.mjs <out> "floorIndex:progress[+drop],..." [w] [h] [query]
+import { chromium } from 'playwright-core';
+const [out, list, w = 1440, h = 900, query = ''] = process.argv.slice(2);
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--force_high_performance_gpu'] });
+const mobile = +w < 760, ctx = await b.newContext({ viewport: { width: +w, height: +h }, ...(mobile ? { hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : {}) }), p = await ctx.newPage();
+p.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/X3595|GPU stall/.test(m.text())) console.log(m.type(), m.text().slice(0, 500)); }); p.on('pageerror', e => console.log('PAGEERROR', e.stack?.slice(0, 900)));
+await p.goto((process.env.URL || 'http://localhost:5180/') + '?hold' + query); await p.waitForFunction(() => window.ready && window.__live, null, { timeout: 25000 }).catch(() => console.log('not ready')); await p.waitForTimeout(1300);
+let i = 0; for (const s of list.split(',')) { const [f, r] = s.split(':'), [pr, dr = 0] = r.split('+').map(Number); await p.evaluate(([f, pr, dr]) => { const { D } = window.__d(); const S = D.S[f]; const to = S.top + S.hold * pr + D.vh * dr; const from = scrollY; for (let k = 1; k <= 24; k++) window.__go(from + (to - from) * k / 24, 3); window.__go(to, 110); }, [+f, pr, dr]); await p.waitForTimeout(420); await p.screenshot({ path: `.shots/${out}-${i++}.jpg`, type: 'jpeg', quality: 86 }); }
+console.log('overflow-x', await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'page vh', await p.evaluate(() => (document.documentElement.scrollHeight / innerHeight).toFixed(1))); await b.close();

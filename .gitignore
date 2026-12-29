@@ -11,3 +11,6 @@ npm-debug.log*
 !.env.example
 .DS_Store
 Thumbs.db
+node_modules/
+dist/
+.shots/

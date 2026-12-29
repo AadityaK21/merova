@@ -1,0 +1,26 @@
+// Words and buttons that belong to a thing in the room, so they go where it goes.
+import { roomY, FLOOR, SLAB, H } from '../world/path.js';
+import { FRONT } from '../world/rooms/common.js';
+import * as THREE from 'three';
+const v = new THREE.Vector3(), edge = (W, i, y, vw, vh) => { v.set(0, y + roomY(i), FRONT); return W.cam.px(v, vw, vh).y; };
+export class Pins {
+  constructor(W, size) { this.W = W; this.size = size; this.list = []; }
+  // `at` returns [x, y, z] inside room i; `ax`/`ay` say which point of the element sits there (0..1)
+  add(el, i, at, { ax = .5, ay = .5, keep = 12 } = {}) { if (!el) return null; const p = { el, i, at, ax, ay, keep, on: true, near: false, w: 0, h: 0 }; el.classList.add('pinned', 'away'); this.list.push(p); return p; }
+  measure() { const l = this.rail?.getBoundingClientRect(); this.side = l?.width ? l : null; for (const p of this.list) { p.w = p.el.offsetWidth; p.h = p.el.offsetHeight; } }
+  step(floor) {
+    const { vw, vh } = this.size();
+    for (const p of this.list) {
+      let near = Math.abs(p.i - floor) < 1.05 && p.on, X, Y;
+      if (near) {
+        const [x, y, z] = p.at(); v.set(x, y + roomY(p.i), z); this.W.cam.px(v, vw, vh); X = v.x - p.w * p.ax; Y = v.y - p.h * p.ay;
+        // anything standing inside the room goes behind the concrete when you look in from the floor above or below
+        if (z < FRONT) { const top = p.i ? edge(this.W, p.i, H + FLOOR - SLAB, vw, vh) : -1e9, foot = edge(this.W, p.i, FLOOR, vw, vh); if (Y < top - 6 || Y + p.h > foot + 6) near = false; }
+      }
+      if (near !== p.near) { p.near = near; p.el.classList.toggle('away', !near); } if (!near) continue;
+      // the row of floor buttons down the side keeps its own space
+      if (p.keep !== null) { const s = this.side, wall = s && Y < s.bottom + 6 && Y + p.h > s.top - 6 ? s.left - 10 : vw - p.keep; X = Math.max(p.keep, Math.min(wall - p.w, X)); } // `translate`, not `transform`: a scale animation on the element then grows from where it is, not from the corner of the page
+      const t = `${X.toFixed(1)}px ${Y.toFixed(1)}px`; if (t !== p.t) { p.t = t; p.el.style.translate = t; }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+@font-face { font-family: 'Anek'; src: url('./anek-latin.woff2') format('woff2'); font-weight: 100 800; font-stretch: 75% 125%; font-display: swap; }
+/* drawn for this site: scripts/cut.mjs */
+@font-face { font-family: 'Merova Cut'; src: url('./merova-cut.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+body { margin: 0; font-family: 'Anek', ui-sans-serif, system-ui, sans-serif; font-size: 1.125rem; line-height: 1.42; font-weight: 440; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; } ul { list-style: none; }
+h1, h2 { font-family: 'Merova Cut', 'Anek', sans-serif; font-weight: 400; line-height: .94; text-transform: uppercase; text-wrap: balance; }
+a { color: inherit; } button, input, select, textarea { font: inherit; color: inherit; }
+.vh, .hp { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; z-index: 99; top: 12px; left: 12px; padding: 12px 22px; background: #fff; color: #111; border-radius: 99px; transform: translateY(-200%); } .skip:focus { transform: none; }
+:focus-visible { outline: 3px solid var(--ink, currentColor); outline-offset: 4px; border-radius: 99px; }
+
+/* Buttons are pills with real depth. Springs in press.js drive --z (height), --rx/--ry (tilt) and --sq (squash).
+   Point at one and the ball in it rolls out to fill the whole thing. */
+.btn, .key { --z: 0; --rx: 0; --ry: 0; --sq: 0; position: relative; display: inline-block; padding: 0; border: 0; background: none; cursor: pointer; text-decoration: none; touch-action: manipulation; user-select: none; -webkit-user-select: none; perspective: 500px; border-radius: 999px; }
+.btn::before, .key::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--btn-side); transform: translateY(8px); }
+.btn__face, .key > span { position: relative; display: flex; align-items: center; border-radius: inherit; overflow: hidden; background: var(--btn); color: var(--btn-ink); transform: translateY(calc(var(--z) * 1px)) rotateX(calc(var(--rx) * 1deg)) rotateY(calc(var(--ry) * 1deg)) scale(calc(1 + var(--sq) * .5), calc(1 - var(--sq))); will-change: transform; }
+.btn__face { justify-content: center; gap: 18px; height: 60px; padding: 0 8px 0 28px; font-weight: 680; font-size: 1.16rem; letter-spacing: -.012em; white-space: nowrap; }
+.btn__face:not(:has(.btn__knob)) { padding: 0 30px; }
+.btn__face::before, .key > span::before { content: ''; position: absolute; border-radius: 50%; background: var(--btn-ink); transform: scale(0); transition: transform .5s cubic-bezier(.3, 0, .1, 1); }
+.btn__face::before { right: 8px; width: 44px; height: 44px; transform: scale(1); } .btn__face:not(:has(.btn__knob))::before, .key > span::before { left: 50%; right: auto; top: 50%; width: 44px; height: 44px; margin: -22px; transform: scale(0); }
+.hot > .btn__face::before, .key.hot > span::before { transform: scale(11); }
+.btn__label { position: relative; display: inline-flex; transition: color .25s .06s; } .btn__label i { font-style: normal; display: inline-block; white-space: pre; will-change: transform; } .hot .btn__label { color: var(--btn); }
+.btn__knob { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--btn); overflow: hidden; }
+.btn__knob svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.9; stroke-linecap: round; stroke-linejoin: round; }
+.btn--quiet { --btn: var(--key); --btn-side: var(--key-side); --btn-ink: var(--key-ink); }
+.key::before { background: var(--key-side); transform: translateY(6px); }
+.key > span { height: 46px; padding: 0 22px; font-weight: 640; font-size: 1.02rem; background: var(--key); color: var(--key-ink); white-space: nowrap; transition: color .25s; isolation: isolate; }
+.key > span::before { background: var(--btn); z-index: -1; } .key.hot > span, .key[aria-pressed=true] > span { color: var(--btn-ink); } .key[aria-pressed=true] > span::before { transform: scale(11); }

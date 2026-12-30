@@ -29,7 +29,7 @@ export class HeroBall {
     sphere.setAttribute('normal', new THREE.BufferAttribute(sn, 3)); sphere.deleteAttribute('uv');
     sphere.morphAttributes.position = [new THREE.BufferAttribute(lump, 3)]; sphere.morphAttributes.normal = [new THREE.BufferAttribute(ln, 3)];
     this.lines = { value: 0 };
-    const mat = plaster('#e9e0d6', { grain: 1.5 }); const base = mat.onBeforeCompile;
+    const mat = plaster('#e9e0d6', { grain: 1.5, sheen: true }); const base = mat.onBeforeCompile;
     mat.onBeforeCompile = s => { base(s); s.uniforms.uLines = this.lines;
       s.vertexShader = s.vertexShader.replace('varying vec3 vWp;', 'varying vec3 vWp; varying vec3 vLp;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vLp = position;');
       s.fragmentShader = s.fragmentShader.replace('varying vec3 vWp;', 'varying vec3 vWp; varying vec3 vLp; uniform float uLines;').replace('#include <roughnessmap_fragment>', `
@@ -55,7 +55,10 @@ export class HeroBall {
           c = mix(c * uTint * .92, c * 1.08 + .04, f);
           c = mix(c, c * c * 1.25, .35);                                   // polished metal has more contrast than its room
           float s = max(dot(r, uSun), 0.); c += uSunCol * (pow(s, 900.) * 9. + pow(s, 60.) * .35);
-          gl_FragColor = vec4(c, 1.); }`,
+          gl_FragColor = vec4(c, 1.);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
     });
     // what a photographer would put in front of a chrome ball: a soft room and two tall windows. Only the ball's own camera sees it.
     this.room = { value: new THREE.Color('#fff') };
@@ -64,13 +67,16 @@ export class HeroBall {
       float w = 0.; for (int i = 0; i < 2; i++) { vec2 p = q - vec2(i == 0 ? -.95 : 1.15, .55); vec2 a = abs(p) - vec2(i == 0 ? .3 : .14, .72); w += (1. - smoothstep(-.02, .06, max(a.x, a.y))) * (.55 + .45 * smoothstep(-.7, .7, p.y)); }
       c += step(0., d.z) * w * (vec3(2.6) + uRoom); gl_FragColor = vec4(c, 1.); }` })); this.studio.layers.set(1); this.studio.frustumCulled = false; scene.add(this.studio); this.cube.children.forEach(k => k.layers.enable(1));
     // a few hundred points of its surface, to find how far it really sticks out toward the ground
-    const S = sphere.attributes.position.array, n = S.length / 3, idx = []; for (let i = 0; i < n; i += 41) idx.push(i); this.pts = idx.map(i => [S[i * 3], S[i * 3 + 1], S[i * 3 + 2], lump[i * 3], lump[i * 3 + 1], lump[i * 3 + 2]]); this.n = new THREE.Vector3(-.6, .8, 0); this.m4 = new THREE.Matrix4();
+    const S = sphere.attributes.position.array, n = S.length / 3, idx = []; for (let i = 0; i < n; i += 41) idx.push(i); this.pts = idx.map(i => [S[i * 3], S[i * 3 + 1], S[i * 3 + 2], lump[i * 3], lump[i * 3 + 1], lump[i * 3 + 2]]); this.n = new THREE.Vector3(); this.along = new THREE.Vector3(-.6, .8, 0); this.m4 = new THREE.Matrix4();
     this.chrome = new THREE.Mesh(new THREE.SphereGeometry(R, 64, 48), this.chromeMat); this.chrome.castShadow = true; this.chrome.visible = false; this.group.add(this.chrome);
     this.renderer = renderer; this.scene = scene;
   }
-  // it isn't round, so it can't sit like something round: lift it off the surface by whatever its lowest lump needs
-  seat(dx, dy) {
-    const l = Math.hypot(dx, dy); if (l > 1e-4) this.n.set(dy, -dx, 0).multiplyScalar(dx > 0 ? -1 / l : 1 / l); const n = this.n, k = clamp((n.y - .15) / .5); if (this.isChrome || !k) { this.lump.position.set(0, 0, 0); return; }
+  // It isn't round, so it can't sit like something round: move it by whatever its lowest lump needs, but only while it's touching something.
+  // `roll`: how firmly it rides the surface it's following. `bounce`: how firmly it's pressed straight down onto something.
+  seat(dx, dy, roll = 1, bounce = 0) {
+    const l = Math.hypot(dx, dy), n = this.n; if (roll && l > 1e-4) this.along.set(dy, -dx, 0).multiplyScalar(dx > 0 ? -1 / l : 1 / l);
+    const w = Math.max(roll, bounce); if (this.isChrome || w < .001) { this.lump.position.set(0, 0, 0); return; }
+    n.copy(this.along).multiplyScalar(roll); n.y += bounce; n.normalize(); const k = clamp((n.y - .15) / .5) * w; if (!k) { this.lump.position.set(0, 0, 0); return; }
     const e = this.m4.makeRotationFromEuler(this.lump.rotation).elements, a = -(n.x * e[0] + n.y * e[1]), b = -(n.x * e[4] + n.y * e[5]), c = -(n.x * e[8] + n.y * e[9]), u = this.lump.morphTargetInfluences[0]; let far = 0;
     for (const p of this.pts) { const d = a * (p[0] + (p[3] - p[0]) * u) + b * (p[1] + (p[4] - p[1]) * u) + c * (p[2] + (p[5] - p[2]) * u); if (d > far) far = d; }
     this.lump.position.set(n.x, n.y, 0).multiplyScalar((far - R) * k);

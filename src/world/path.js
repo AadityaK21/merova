@@ -143,9 +143,16 @@ export function buildRun() {
   b.roll(p, { v: 10, mu: 0 });
   b.roll(flat(6, b.x, -6.6, 60), { v: 9.2, mu: 0.115, min: 0 + 0.35 }); b.mark('strikeEnd');
   b.wait(0.2).mark('end');
-  return { samples: new Float32Array(b.s), count: b.s.length / 4, events: b.events, marks: b.marks, down: b.down, duration: b.s.length / 4 * DT };
+  // clay on goatskin: both give a little where they meet. Worked out from the clock, so it holds at any scroll speed, either way, even standing still.
+  const bounces = b.events.filter(e => e.kind === 'drum' || e.kind === 'floor').map(e => ({ t: e.t, i: e.kind === 'drum' ? e.i : -1, d: e.kind === 'drum' ? .1 * e.power : 0, power: e.power }));
+  return { samples: new Float32Array(b.s), count: b.s.length / 4, events: b.events, marks: b.marks, down: b.down, bounces, duration: b.s.length / 4 * DT };
 }
 
+// What the ball is resting on at time t: `roll` and `bounce` say how firmly (0..1), and `hit` is the bounce it's nearest to
+export function touching(run, t, out) {
+  out.roll = t < run.down[0][0] ? 1 : 0; for (const [a, b] of run.down) { const d = t < a ? a - t : t > b ? t - b : 0; if (d < .08) { const u = 1 - d / .08; out.roll = Math.max(out.roll, u * u * (3 - 2 * u)); } }
+  out.bounce = 0; out.hit = null; for (const h of run.bounces) { const k = Math.exp(-(((t - h.t) / .055) ** 2)); if (k > .01 && k > out.bounce) { out.bounce = k; out.hit = h; } } return out;
+}
 export function sampleRun(run, t, out) {
   const f = Math.min(Math.max(t / DT, 0), run.count - 1.001), i = Math.floor(f), u = f - i, s = run.samples, k = i * 4;
   out.x = s[k] + (s[k + 4] - s[k]) * u; out.y = s[k + 1] + (s[k + 5] - s[k + 1]) * u;

@@ -27,12 +27,12 @@ export function measure() {
   let data = null; fetch(binUrl).then(r => r.arrayBuffer()).then(a => { data = new Int16Array(a); });
   const q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion();
   return {
-    group: g, falls: meta.falls, word,
+    group: g, falls: meta.falls, word, jaws: () => jaws.map(q => q.x.v),
     pokes: [...ds.map((d, k) => ({ obj: d.o, kick: (p = 1) => { d.hop.kick(3.4 * p); d.tw.kick((k % 2 ? 1 : -1) * 3 * p); }, note: ['wood', k] })), ...word.pokes({ over: (l, on) => { l.sx.to = on ? 1.12 : 1; l.sy.to = on ? 1.1 : 1; }, kick: (l, p) => { l.sy.kick(-3.4 * p); l.sx.kick(2.4 * p); } })],
     update(dt, W) {
       word.place(W, { y: TOP, cap: 2.05, rows: [3, 4], tall: 2.7, frac: .86 }); word.step(dt);
-      // calipers: closed on the letter under the pointer, otherwise open across the whole word
-      const l = word.L.find(q => q.over), row = l || null, cx = word.g.position.x, top = word.g.position.y + (l && word.tight ? l.g.position.y + l.cap : word.top - (word.tight ? .1 : .1) * word.cap) + .42, wide = word.width / 2 + .02;
+      // calipers: closed on whichever letter the pointer is on or beside, holes and gaps included; open across the whole word once it leaves
+      const l = word.under(W.at?.(word.z + word.depth * word.cap), .45), cx = word.g.position.x, top = word.g.position.y + (l && word.tight ? l.g.position.y + l.cap : word.top - (word.tight ? .1 : .1) * word.cap) + .42, wide = word.width / 2 + .02;
       jaws[0].x.to = l ? l.g.position.x - l.w * l.cap * .56 : -wide; jaws[1].x.to = l ? l.g.position.x + l.w * l.cap * .56 : wide; const a0 = jaws[0].x.step(dt), a1 = jaws[1].x.step(dt); jaws[0].j.position.x = a0; jaws[1].j.position.x = a1; cal.position.x = cx; cal.position.y += (top - cal.position.y) * (1 - Math.exp(-dt * 10)); beam.scale.x = Math.max(.1, word.width + .7);
       ticks.forEach((t, k) => { const x = (k / 80 - .5) * word.width; t.position.x = x; const on = x > a0 - .02 && x < a1 + .02; t.scale.y += ((on ? 1 : .45) - t.scale.y) * (1 - Math.exp(-dt * 14)); });
       if (!data) return;

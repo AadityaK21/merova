@@ -1,9 +1,9 @@
 // A word you could walk round. Each letter is its own solid block on its own springs, and it knows when you point at it.
 import * as THREE from 'three';
 import CUT from '../data/cut.json';
-import { extrude, poly, plaster, Spring, clamp } from './kit.js';
+import { extrude, poly, plaster, ghost, Spring, clamp } from './kit.js';
 
-const cache = new Map();
+const cache = new Map(), UNIT = new THREE.BoxGeometry(1, 1, 1), V = new THREE.Vector3();
 // one letter, one unit tall, centred on its own middle, standing on y = 0
 function block(ch, depth, side) {
   const key = ch + depth + side; if (cache.has(key)) return cache.get(key);
@@ -15,7 +15,7 @@ export const letterWidth = ch => CUT[ch].w;
 export class Word {
   constructor(parent, text, { color, bounce, side = .62, depth = .3, gap = .075, x = 0, y = 0, z = 0, cap = 2, sky = 0, emissive = null, eInt = 0 } = {}) {
     this.g = new THREE.Group(); parent.add(this.g); this.q = []; this.cap = cap; this.y = y; this.z = z; this.x = x; this.depth = depth; this.mat = plaster(color, { bounce, tones: true, grain: .8, sky, emissive, eInt });
-    let w = 0; this.L = [...text].map(ch => { const cw = CUT[ch].w; w += cw + gap; const g = new THREE.Group(), m = new THREE.Mesh(block(ch, depth, side), this.mat); m.castShadow = m.receiveShadow = true; g.add(m); this.g.add(g); g.userData.letter = ch; return { ch, g, o: g, m, w: cw, cap: 1, over: false, z: new Spring(0, 170, 13), y: new Spring(0, 210, 10), rx: new Spring(0, 130, 9), ry: new Spring(0, 130, 9), rz: new Spring(0, 150, 8), sx: new Spring(1, 190, 13), sy: new Spring(1, 260, 12) }; });
+    let w = 0; this.L = [...text].map(ch => { const cw = CUT[ch].w; w += cw + gap; const g = new THREE.Group(), m = new THREE.Mesh(block(ch, depth, side), this.mat); m.castShadow = m.receiveShadow = true; const hit = ghost(UNIT, 0, .5, depth / 2); hit.scale.set(cw + gap, 1.04, depth + .04); g.add(m, hit); this.g.add(g); g.userData.letter = ch; return { ch, g, o: g, m, hit, w: cw, cap: 1, over: false, z: new Spring(0, 170, 13), y: new Spring(0, 210, 10), rx: new Spring(0, 130, 9), ry: new Spring(0, 130, 9), rz: new Spring(0, 150, 8), sx: new Spring(1, 190, 13), sy: new Spring(1, 260, 12) }; });
     w -= gap; this.w = w; this.gap = gap; this.g.position.set(x, y, z); this.lay([text.length], cap);
   }
   // rows of letters, bottom row standing on y = 0; every row is set to the same width, like a poster
@@ -40,8 +40,10 @@ export class Word {
   }
   // which letter is above world x
   near(x) { let b = 0, d = 1e9; this.L.forEach((l, i) => { const q = Math.abs(this.g.position.x + l.g.position.x - x); if (q < d) { d = q; b = i; } }); return b; }
-  // letters as things you can point at and press
-  pokes({ over, kick, note = 'block' }) { return this.L.map((l, k) => ({ obj: l.g, letter: l, over: on => { l.over = on; over?.(l, on, k); }, kick: (p = 1) => kick(l, p, k), note: [note, k] })); }
+  // which letter a point in the world is on, or within `m` of
+  under(p, m = 0) { if (!p) return null; const v = this.g.worldToLocal(V.copy(p)); let b = null, d = m; for (const l of this.L) { const o = l.g.position, q = Math.hypot(Math.max(0, Math.abs(v.x - o.x) - l.w * l.cap / 2), Math.max(0, o.y - v.y, v.y - o.y - l.cap)); if (q <= d) { d = q; b = l; } } return b; }
+  // Letters as things you can point at and press. The whole block counts, and it stays put while the letter it stands for turns or hops
+  pokes({ over, kick, note = 'block' }) { return this.L.map((l, k) => ({ obj: l.g, hit: l.hit, letter: l, over: on => { l.over = on; over?.(l, on, k); }, kick: (p = 1) => kick(l, p, k), note: [note, k] })); }
   hop(x, p) { this.L.forEach(l => { const d = Math.abs(this.g.position.x + l.g.position.x - x); this.q.push([d * .04, l, p * Math.exp(-d * .16)]); }); }
   step(dt) { if (this.q.length) this.q = this.q.filter(e => { e[0] -= dt; if (e[0] > 0) return true; e[1].y.kick(2.3 * e[2]); e[1].rz.kick((Math.random() - .5) * 1.6 * e[2]); return false; });
     for (const l of this.L) { const m = l.m, y = l.y.step(dt); m.position.set(0, Math.max(0, y), l.z.step(dt)); m.rotation.set(l.rx.step(dt), l.ry.step(dt), clamp(l.rz.step(dt), -.6, .6)); const sy = l.sy.step(dt) * (1 + clamp(Math.min(0, y) * 1.4, -.3, 0)); m.scale.set(l.sx.step(dt) * (2 - sy), sy, 1); } }

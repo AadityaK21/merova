@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Builder, block, box, at, cyl, ball, lathe, torus, mesh, Spring, clamp, lerp, extrude, poly, plaster, tube, smooth } from '../kit.js';
+import { Builder, block, box, at, cyl, ball, lathe, torus, mesh, Spring, clamp, lerp, extrude, poly, plaster, tube, smooth, ghost } from '../kit.js';
 import { mats, slab, shell, stop, room, circle, BACK, FRONT } from './common.js';
 import { FLOOR, MACHINE as M, R } from '../path.js';
 import { lumpGeometry } from '../hero-ball.js';
@@ -12,7 +12,7 @@ export function make() {
   const hot = plaster('#ffb347', { emissive: '#ff8a2a', eInt: 1.4 });
   const word = new Word(g, 'MAKE', { color: m.f.word, bounce: [1.15, .85, .76], depth: .3, z: -4.25, side: .6 });
   // gears on the back wall, meshing behind the word
-  const gears = [[0, 2.75, 2.1, 24, 1], [-4.06, 2.5, 1.55, 18, -24 / 18], [4.06, 2.95, 1.55, 18, -24 / 18], [-7.05, 3.2, 1.05, 12, 2], [7.05, 2.25, 1.05, 12, 2]].map(([x, y, r, n, ratio], k) => { const o = mesh(at(extrude(gearShape(r, n), .5, { bevel: .04, crease: .4 }), 0, 0, -.25), k % 2 ? m.dark : m.deep); o.position.set(x, y, BACK + .4); o.add(mesh(at(cyl(r * .13, r * .13, 1.2, 24), 0, 0, -.05, Math.PI / 2), m.deep)); g.add(o); return { o, ratio }; });
+  const gears = [[0, 2.75, 2.1, 24, 1], [-4.06, 2.5, 1.55, 18, -24 / 18], [4.06, 2.95, 1.55, 18, -24 / 18], [-7.05, 3.2, 1.05, 12, 2], [7.05, 2.25, 1.05, 12, 2]].map(([x, y, r, n, ratio], k) => { const o = mesh(at(extrude(gearShape(r, n), .5, { bevel: .04, crease: .4 }), 0, 0, -.25), k % 2 ? m.dark : m.deep); o.position.set(x, y, BACK + .4); o.add(mesh(at(cyl(r * .13, r * .13, 1.2, 24), 0, 0, -.05, Math.PI / 2), m.deep)); const hit = ghost(at(cyl(r * 1.05, r * 1.05, .5, 32), 0, 0, 0, Math.PI / 2)); o.add(hit); g.add(o); return { o, hit, ratio }; });
   let gearA = 0; const gv = new Spring(0, 0, 1.6);
   // the machine
   const mc = new THREE.Group(); g.add(mc); const w = M.x1 - M.x0, cx = (M.x0 + M.x1) / 2, h = M.top - FLOOR; mc.position.set(cx, FLOOR, -.7);
@@ -41,11 +41,12 @@ export function make() {
   let coil; { const o = goods[1].o, pts = []; for (let k = 0; k <= 130; k++) { const a = k / 130 * Math.PI * 2 * 5; pts.push(new THREE.Vector3(Math.cos(a) * .42, .1 + k / 130 * .95, Math.sin(a) * .42)); } coil = mesh(tube(pts, .062, 220), m.light); o.add(coil, mesh(at(cyl(.56, .56, .1, 40), 0, .05, 0), m.dark)); goods[1].ball = mesh(ball(.3, 28), m.floor); o.add(goods[1].ball); }
   { const o = goods[2].o; [[-.36, .3, .6, .56, 0], [.36, .2, .6, .36, 1], [.36, .62, .6, .4, 2], [-.36, .87, .6, .5, 1], [.36, 1.06, .6, .36, 0]].forEach(([x, y, w, h, c]) => o.add(mesh(at(box(w, h, .62, .05), x, y, 0), [m.light, m.floor, m.dark][c]))); }
   { const o = goods[3].o, l = lumpGeometry(.58, 14, 3); const half = new THREE.BufferGeometry(); const P = l.sphere.attributes.position, pos = [], nor = []; for (let k = 0; k < P.count; k += 3) { const cxx = (P.getX(k) + P.getX(k + 1) + P.getX(k + 2)) / 3; for (let j = 0; j < 3; j++) { const id = k + j; if (cxx < 0) { pos.push(l.lump[id * 3], l.lump[id * 3 + 1], l.lump[id * 3 + 2]); nor.push(l.ln[id * 3], l.ln[id * 3 + 1], l.ln[id * 3 + 2]); } else { pos.push(P.getX(id), P.getY(id), P.getZ(id)); nor.push(l.sn[id * 3], l.sn[id * 3 + 1], l.sn[id * 3 + 2]); } } } half.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); half.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); const hm = mesh(half, m.light); hm.position.y = .72; o.add(hm, mesh(at(lathe([[0, 0], [.42, 0], [.42, .08], [.16, .16], [.16, .24], [.3, .3], [0, .3]], 40, .4), 0, 0, 0), m.dark)); }
+  goods.forEach(e => e.o.add(e.hit = ghost(cyl(.82, .82, 1.5, 20), 0, .75, 0)));
   const jolt = new Spring(0, 420, 10), tilt = new Spring(0, 260, 8);
   return {
     group: g, goods, word, shelfY, focus(k) { goods.forEach((o, j) => { const on = j === k; if (on && !o.on) { o.y.kick(3.2); o.r.to += Math.PI * 2; } o.on = on; o.y.to = on ? .32 : 0; o.s.to = on ? 1.16 : 1; }); },
     shake: p => { jolt.kick(-2.6 * p); tilt.kick((Math.random() - .5) * 1.4 * p); }, spin: p => { gv.s += p; gv.v += p; },
-    pokes: [{ obj: mc, kick(p = 1) { jolt.kick(-3.4 * p); tilt.kick(.7 * p); gv.v += 5 * p; }, note: ['steel', 1] }, ...gears.map((e, k) => ({ obj: e.o, kick: (p = 1) => { gv.v += 7 * p; }, note: ['steel', k + 2] })), ...goods.map((e, k) => ({ obj: e.o, kick: (p = 1) => { e.y.kick(4.5 * p); if (p > .5) e.r.to += Math.PI * 2; }, note: ['wood', k * 3], service: k })), ...word.pokes({ over: (l, on) => { l.z.to = on ? .25 : 0; if (on) l.ry.to += Math.PI * 2; }, kick: (l, p) => { if (p > .5) l.rx.to += Math.PI * 2; } })],
+    pokes: [{ obj: mc, kick(p = 1) { jolt.kick(-3.4 * p); tilt.kick(.7 * p); gv.v += 5 * p; }, note: ['steel', 1] }, ...gears.map((e, k) => ({ obj: e.o, hit: e.hit, kick: (p = 1) => { gv.v += 7 * p; }, note: ['steel', k + 2] })), ...goods.map((e, k) => ({ obj: e.o, hit: e.hit, kick: (p = 1) => { e.y.kick(4.5 * p); if (p > .5) e.r.to += Math.PI * 2; }, note: ['wood', k * 3], service: k })), ...word.pokes({ over: (l, on) => { l.z.to = on ? .25 : 0; l.ry.to = on ? .38 : 0; }, kick: (l, p) => { if (p > .5) l.rx.to += Math.PI * 2; } })],
     update(dt, W) {
       word.place(W, { y: .95, cap: 2.95, rows: [2, 2], tall: 3.4, frac: .8, ny: .55 }); word.step(dt);
       const k = W.run.marks, busy = smooth(k.land3, k.hide, W.t) * (1 - smooth(k.show - .1, k.show + .5, W.t));

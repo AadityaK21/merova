@@ -1,16 +1,16 @@
 import * as THREE from 'three';
 import { FLOORS } from '../palette.js';
-import { plaster, block, extrude, poly, archPath, circle, clamp, at, Builder } from '../kit.js';
+import { plaster, block, extrude, poly, archPath, circle, clamp, at, Builder, shared } from '../kit.js';
 import { roomY, FLOOR, SLAB, NOTCH, EXIT, PIPE, R, H } from '../path.js';
 
 export const BACK = -5.5, FRONT = 1.6, SIDE = 13, CEIL = H + FLOOR - SLAB; // 5.4
 export function mats(i) {
-  const f = FLOORS[i], o = { bounce: f.bounce, sky: i === 0 || i === 6 ? 1 : 0 };
+  const f = FLOORS[i], o = { bounce: f.bounce, sky: i === 0 || i === 6 ? 1 : 0, sheen: shared.q > 0 };
   return { wall: plaster(f.wall, o), floor: plaster(f.floor, o), light: plaster(f.light, o), dark: plaster(f.dark, o), deep: plaster(f.deep, o), f };
 }
 // the slab you stand on, with the hole the ball leaves through
 export function slab(B, i, m) {
-  const b = new Builder(B.g); slabInto(b, i, m); b.done({ cast: false });
+  const b = new Builder(B.g); slabInto(b, i, m); b.done({ cast: false, last: true, tag: 'slab' });
 }
 function slabInto(b, i, m) {
   const y1 = FLOOR, y0 = FLOOR - SLAB, s = EXIT[i];
@@ -23,7 +23,7 @@ export function shell(B, m, { holes = [], z = BACK, thick = .6, sides = true } =
   const s = poly([[-SIDE, FLOOR - .1], [SIDE, FLOOR - .1], [SIDE, CEIL + .05], [-SIDE, CEIL + .05]]); s.holes = holes;
   b.add(m.wall, at(extrude(s, thick, { bevel: .03 }), 0, 0, z - thick));
   if (sides) b.add(m.wall, block(-SIDE - 9, FLOOR - .5, BACK - .5, -SIDE + .05, CEIL + .5, FRONT - .01), block(SIDE - .05, FLOOR - .5, BACK - .5, SIDE + 9, CEIL + .5, FRONT - .01));
-  b.done({ cast: false });
+  b.done({ cast: false, last: true });   // drawn after what stands in front of it, so hidden wall costs nothing
 }
 // quarter pipe that catches the falling ball: side 1 = right wall
 export function pipe(b, mat, i, side, { z0 = -1.05, z1 = 1.05, back = .5 } = {}) {

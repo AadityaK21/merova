@@ -1,6 +1,6 @@
 // Floor 1. A weighing scale big enough to sit in. Each answer drops a marble in a pan, and the lean is the result.
 import * as THREE from 'three';
-import { Builder, block, box, at, cyl, ball, torus, lathe, mesh, plaster, Spring, clamp, extrude, poly, archPath as arch } from '../kit.js';
+import { Builder, block, box, at, cyl, ball, torus, lathe, mesh, plaster, Spring, clamp, extrude, poly, ghost, archPath as arch } from '../kit.js';
 import { mats, slab, shell, pipe, stop, room, BACK } from './common.js';
 import { FLOOR, PADS, hump, NOTCH } from '../path.js';
 import { FLOORS } from '../palette.js';
@@ -29,8 +29,8 @@ export function play() {
   const pans = [-1, 1].map(s => {
     const o = new THREE.Group(); rig.add(o); const q = new Builder(o);
     q.add(m.light, at(lathe([[0, -.09], [.55, -.07], [PAN - .1, 0], [PAN, .2], [PAN + .07, .22], [PAN + .07, .16], [PAN - .06, -.06], [.55, -.15], [0, -.17]], 64, .6), 0, -HANG, 0)); q.add(m.deep, at(ball(.09, 16), 0, -.1, 0));
-    for (let k = 0; k < 3; k++) { const a = k / 3 * Math.PI * 2 + (s > 0 ? .5 : .5), x = Math.cos(a) * (PAN + .02), z = Math.sin(a) * (PAN + .02), len = Math.hypot(x, z, HANG - .3), c = cyl(.018, .018, len, 8); c.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-x, HANG - .3, -z).normalize())); c.translate(x / 2, -(HANG - .2) / 2 - .1, z / 2); q.add(m.deep, c); } q.done();
-    return { o, s, sway: new Spring(0, 30, 2.4), tip: new Spring(0, 60, 9), pos: new THREE.Vector3() };
+    for (let k = 0; k < 3; k++) { const a = k / 3 * Math.PI * 2 + (s > 0 ? .5 : .5), x = Math.cos(a) * (PAN + .02), z = Math.sin(a) * (PAN + .02), len = Math.hypot(x, z, HANG - .3), c = cyl(.018, .018, len, 8); c.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-x, HANG - .3, -z).normalize())); c.translate(x / 2, -(HANG - .2) / 2 - .1, z / 2); q.add(m.deep, c); } q.done(); const hit = ghost(cyl(.3, PAN + .1, HANG + .1, 24), 0, -HANG / 2 - .05, 0); o.add(hit);
+    return { o, hit, s, sway: new Spring(0, 30, 2.4), tip: new Spring(0, 60, 9), pos: new THREE.Vector3() };
   });
   const tilt = new Spring(0, 24, 2.3), count = [0, 0]; let want = 0, stage = 0;
   const marbleGeo = ball(MARBLE, 36), marbles = [];
@@ -43,7 +43,7 @@ export function play() {
     land(e) { if (e.landed) return; e.landed = true; count[e.side < 0 ? 0 : 1]++; S.sit(e.side, 1); word.hop(e.side * ARM * rig.scale.x + rig.position.x, .8); S.onland?.(e); },
     empty() { count[0] = count[1] = 0; stage = 1.1; marbles.forEach(e => { e.leaving = 3; }); },
     pokes: [
-      ...pans.map(q => ({ obj: q.o, kick: (p = 1) => S.sit(q.s, 1.1 * p), note: ['bowl', q.s < 0 ? 0 : 2] })), { obj: beam, kick: (p = 1) => tilt.kick(1.6 * p), note: ['steel', 3] },
+      ...pans.map(q => ({ obj: q.o, hit: q.hit, kick: (p = 1) => S.sit(q.s, 1.1 * p), note: ['bowl', q.s < 0 ? 0 : 2] })), { obj: beam, kick: (p = 1) => tilt.kick(1.6 * p), note: ['steel', 3] },
       ...word.pokes({ over: (l, on) => { if (on) l.y.kick(2.2); }, kick: (l, p) => { if (p > .5) { l.y.kick(4.4); l.ry.to += Math.PI * 2; } } })],
     update(dt, W) {
       word.place(W, { y: 1.62, cap: 2.7, rows: [2, 2], tall: 3.1, frac: .74, ny: 1.35 }); word.step(dt); for (const l of word.L) if (l.over && l.y.v <= .001 && Math.abs(l.y.s) < 1.3) l.y.kick(2);

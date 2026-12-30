@@ -32,6 +32,7 @@ npm run preview  # http://localhost:5181, the built site with the live security 
 | --- | --- |
 | `index.html`, `contact.html`, `brand.html`, `404.html` | Page copy. Edit these directly. |
 | `src/docs/` | Text of the five legal pages |
+| `foundry.html`, `api/foundry.js` | `/foundry`: the Foundry rebuild prompt, behind an access code that the server checks. Shared by direct link, so it isn't in the sitemap or linked from other pages. The prompt is not in this repository: see [Access codes](#access-codes) |
 | `src/partials/` | Shared head, header and footer, inserted by `vite.config.js` |
 | `src/main.js`, `src/director.js` | Home page: scroll to story position, clicks, dragging, lift, sound |
 | `src/world/path.js` | The ball's whole journey as pure maths, so it plays the same in both directions |
@@ -50,6 +51,16 @@ npm run preview  # http://localhost:5181, the built site with the live security 
 | `parked/building/` | The Merova Fit page, screens, logos and 3D shelf from this design. Not deployed. |
 
 `npm run bake` re-simulates the dominoes into `src/data/`. `npm run type` redraws the typeface. Run them only after changing those things.
+
+## Access codes
+
+`/foundry` holds no prompt. The page sends the visitor's code to `api/foundry.js`, which returns the prompt only if the code is valid. The prompt and the code fingerprints are private Vercel settings, and without them the page stays closed. This repository is public, so keep the prompt file and the codes somewhere else.
+
+```powershell
+node scripts/codes.mjs ../foundry-private ../PROMPT.md 20   # 20 new codes, added to the ones already in that folder
+```
+
+`codes.txt` in that folder lists the codes to hand out. `vercel.env` has the two settings, `FOUNDRY_CODES` and `FOUNDRY_PROMPT_BASE64`: import it in Vercel under Environment Variables as type Secret, for Production only. Preview deployments then stay closed. Don't make up your own codes: a word can be guessed. To cancel a code, delete its line from `codes.txt` and run the script again. New settings only take effect after a redeploy. `npm run dev` and `npm run preview` don't run `api/`, so there the page says codes can't be checked.
 
 ## Check a change
 

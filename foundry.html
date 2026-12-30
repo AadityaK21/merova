@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<!-- @head /foundry | Foundry prompt · Merova | The full prompt for Foundry, a one-page site with a steel logo that heats up, glows and keeps its colours. | #b82510 -->
+<!-- shared by direct link for now: not in the sitemap, not linked from other pages, and search engines are asked to skip it -->
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/src/styles/prompt.css">
+</head>
+<body class="page">
+<!-- @bar -->
+<main id="main">
+  <section class="room room--title floor--make" data-tone="3">
+    <h1>Foundry</h1>
+    <p class="lead">The full prompt for a steel logo that heats up where you press it. Paste it into Claude Opus 5.6 with an empty folder.</p>
+    <form class="acts gate" id="gate">
+      <label class="vh" for="code">Access code</label><input id="code" name="code" type="text" required maxlength="40" placeholder="Access code" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-describedby="gate-note">
+      <button class="btn" type="submit" formaction="/api/foundry" formmethod="post"><span class="btn__face"><span class="btn__label">Show the prompt</span><span class="btn__knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15M12.5 5l7 7-7 7"/></svg></span></span></button>
+    </form>
+    <p class="gate__note" id="gate-note" role="status" aria-live="polite">Enter the access code you were given.</p>
+    <div class="acts" id="copy" hidden><button class="btn" type="button" data-dir="down" data-copy-from="#prompt"><span class="btn__face"><span class="btn__label">Copy the prompt</span><span class="btn__knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 9h11v11H9zM15 5V4H4v11h1"/></svg></span></span></button></div>
+    <p class="vh" id="copied" role="status" aria-live="polite"></p>
+  </section>
+  <!-- empty until the server has checked a code. The prompt itself is not in this repository: see api/foundry.js -->
+  <section class="room paper paper--prompt is-locked" data-tone="p">
+    <nav class="toc" aria-label="In the prompt"><ol></ol></nav>
+    <article class="doc">
+      <div class="prompt" id="prompt"></div>
+      <div class="prompt__end"><button class="btn" type="button" data-dir="down" data-copy-from="#prompt"><span class="btn__face"><span class="btn__label">Copy the prompt</span><span class="btn__knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 9h11v11H9zM15 5V4H4v11h1"/></svg></span></span></button></div>
+    </article>
+  </section>
+</main>
+<!-- @papers -->
+<script type="module" src="/src/page.js"></script>
+<script type="module" src="/src/ui/prompt.js"></script>
+</body>
+</html>

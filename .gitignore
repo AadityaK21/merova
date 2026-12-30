@@ -14,3 +14,8 @@ Thumbs.db
 node_modules/
 dist/
 .shots/
+# the Foundry prompt and its access codes: this repository is public
+foundry-private/
+vercel.env
+codes.txt
+PROMPT.md

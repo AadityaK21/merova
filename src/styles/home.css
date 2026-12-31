@@ -145,5 +145,10 @@ body.home { background: #ee8e0c; overflow-x: hidden; }
 }
 @media (max-width: 380px) { .chip { padding: 0 11px; white-space: nowrap; } .chip--solid { padding: 0 14px; } }
 @media (max-width: 340px) { .logo span { display: none; } }
+/* phones held sideways: no room for words under the keys, and the form slides over the line on its floor */
+@media (max-height: 540px) {
+  .floor--break .cap { display: none; } .floor--ground .cap { z-index: 0; } .floor--ground .sign { z-index: 1; } .floor--break .keys { left: 50%; top: auto; bottom: calc(10px + env(safe-area-inset-bottom)); translate: -50% 0 !important; }
+  .sign { padding-top: 66px; } .sign__board { padding: 14px 26px 16px; border-radius: 30px; } .sign__board h2 { font-size: 1.75rem; margin-bottom: 4px; } .line { font-size: 1.06rem; line-height: 1.84; } .line--idea { display: flex; } .line--idea textarea { max-height: none; } .sign__end { flex-wrap: nowrap; gap: 20px; margin-top: 10px; } .sign__board .btn__face { height: 50px; } .sign__board .btn__knob, .sign__board .btn__face::before { width: 38px; height: 38px; } .sign__note { font-size: .94rem; line-height: 1.25; }
+}
 @media (max-height: 540px) { .lift { display: none; } .work__stage { --steel: 40svh; --mid: 43.5svh; } .work__word { margin-top: 14px; font-size: 14svh; } .work .btn { margin: 1.6svh 0 6svh; } .work__say { max-width: none; } .forest__word { margin-top: 12px; font-size: 17svh; } .forest .btn { margin: 1.6svh 0 2svh; } .forest .papers { flex-wrap: nowrap; min-height: 0; padding: 0; } .forest .papers span { width: auto; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; } }

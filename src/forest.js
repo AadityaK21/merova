@@ -24,8 +24,8 @@ export class Forest {
     const next = async () => { const i = ks.shift(); if (i === undefined) return; try { const r = await fetch(`${at}${k}-${String(i).padStart(2, '0')}.webp`); if (r.ok) set[i] = await createImageBitmap(await r.blob()); } catch { /* one picture fewer: the ones on either side cover for it */ } return next(); }; next(); next(); next();
   }
   measure() {
-    this.top = this.el.offsetTop; if (this.still) return; const w = this.stage.clientWidth, h = this.stage.offsetHeight; this.hold = Math.max(1, this.el.offsetHeight - h); this.shape = w / h < .8 ? 'tall' : 'wide'; if (this.asked) this.load();
-    const k = Math.min(devicePixelRatio || 1, 2, Math.sqrt((this.few ? 1.3e6 : 2.4e6) / (w * h))), W = Math.round(w * k), H = Math.round(h * k); if (this.cv.width !== W || this.cv.height !== H) { this.cv.width = W; this.cv.height = H; }
+    this.top = this.el.offsetTop; if (this.still) return; const w = this.stage.clientWidth, h = this.stage.offsetHeight; this.hold = Math.max(1, this.el.offsetHeight - h); const k = Math.min(devicePixelRatio || 1, 2, Math.sqrt((this.few ? 1.3e6 : 2.4e6) / (w * h))), W = Math.round(w * k), H = Math.round(h * k); if (this.cv.width !== W || this.cv.height !== H) { this.cv.width = W; this.cv.height = H; }
+    this.shape = w / h < .8 ? 'tall' : W > 1840 && !this.few && !navigator.connection?.saveData ? 'full' : 'wide'; if (this.asked) this.load();   // full: the same pictures, larger
   }
   // fill the frame, keep the swing where it is
   lay(x, pic, zoom) { const { width: W, height: H } = this.cv, k = Math.max(W / pic.width, H / pic.height) * zoom, w = pic.width * k, h = pic.height * k, fx = .47, fy = this.shape === 'tall' ? .52 : .56; x.drawImage(pic, (W - w) * fx, (H - h) * fy, w, h); }

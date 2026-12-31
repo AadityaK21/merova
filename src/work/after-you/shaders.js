@@ -71,7 +71,8 @@ vec3 snowLit(vec3 N,vec3 V,vec3 P,float sun,vec4 sky,float w,float hollow){
 }
 `;
 export const SURF = `uniform sampler2DArray uMatA,uMatB; struct Tx{ vec3 c; float h; vec3 n; float ao,ro; };
-Tx tg(int l,vec2 u,vec2 x,vec2 y){ vec4 a=textureGrad(uMatA,vec3(u,l),x,y), b=textureGrad(uMatB,vec3(u,l),x,y); vec2 n=b.xy*2.-1.; return Tx(a.rgb*a.rgb,a.a,vec3(n,sqrt(max(0.,1.-dot(n,n)))),b.z,b.w); }
+uniform float uCrisp; // a gathered picture can hold finer texture than any one of the frames it is made of: how many steps finer
+Tx tg(int l,vec2 u,vec2 x,vec2 y){ float k=exp2(uCrisp); x*=k; y*=k; vec4 a=textureGrad(uMatA,vec3(u,l),x,y), b=textureGrad(uMatB,vec3(u,l),x,y); vec2 n=b.xy*2.-1.; return Tx(a.rgb*a.rgb,a.a,vec3(n,sqrt(max(0.,1.-dot(n,n)))),b.z,b.w); }
 Tx tx(int l,vec2 u){ return tg(l,u,dFdx(u),dFdy(u)); }`;
 
 // ---------- sprays of needles and leaves ----------
@@ -97,8 +98,8 @@ void main(){
 #endif
   gl_Position=big<=.001?vec4(2.,2.,2.,1.):uVP*vec4(p,1.);
 }`;
-const CARD_A = `uniform sampler2D uLeafA,uLeafB; in vec2 vUV; in vec3 vW,vS,vB,vN; in vec4 vSky; flat in vec4 vF; flat in float vK; in float vD;
-vec4 A,B; float cut(){ A=texture(uLeafA,vUV); vec2 t=vUV*vec2(textureSize(uLeafA,0)); float m=max(0.,.5*log2(max(dot(dFdx(t),dFdx(t)),dot(dFdy(t),dFdy(t))))); float a=A.a*(1.+m*.26); B=texture(uLeafB,vUV)/max(A.a,.002); if(vF.x>7.5&&vF.x<11.5){ float gone=smoothstep(.10,.62,vF.y)*1.05; if(B.a<gone-(vF.z-.5)*.25) a=0.; } return a; }`;
+const CARD_A = `uniform sampler2D uLeafA,uLeafB; uniform float uCrisp; in vec2 vUV; in vec3 vW,vS,vB,vN; in vec4 vSky; flat in vec4 vF; flat in float vK; in float vD;
+vec4 A,B; float cut(){ A=texture(uLeafA,vUV,uCrisp); vec2 t=vUV*vec2(textureSize(uLeafA,0)); float m=max(0.,.5*log2(max(dot(dFdx(t),dFdx(t)),dot(dFdy(t),dFdy(t))))+uCrisp); float a=A.a*(1.+m*.26); B=texture(uLeafB,vUV,uCrisp)/max(A.a,.002); if(vF.x>7.5&&vF.x<11.5){ float gone=smoothstep(.10,.62,vF.y)*1.05; if(B.a<gone-(vF.z-.5)*.25) a=0.; } return a; }`;
 export const CARD_DEPTH_FS = CARD_A + `void main(){ if(cut()<.42) discard; }`;
 export const CARD_FS = BASE + LIGHT + CARD_A + `uniform float uEra; out vec4 o;
 void main(){
@@ -227,7 +228,7 @@ float bird(vec2 p){ float d=cap(p,vec2(0.,-.010),vec2(0.,.062),.0050,.0030); d=m
 float boot(vec2 p);
 float sole(vec2 p){ return vKd.x<.5?boot(p):vKd.x<1.5?hand(p):vKd.x<2.5?paw(p):bird(p); }
 float boot(vec2 p){ p.x*=vM.y; p.x+=.010*smoothstep(-.02,.14,p.y)-.004; float a=length((p-vec2(.004,.062))/vec2(.0540,.0860))-1.; float b=length((p-vec2(.0,-.090))/vec2(.0400,.0480))-1.; a*=.055; b*=.042; float w=max(abs(p.x)-.027,abs(p.y+.02)-.07); float k=.022; float h=clamp(.5+.5*(b-a)/k,0.,1.); float d=mix(b,a,h)-k*h*(1.-h); h=clamp(.5+.5*(w-d)/.02,0.,1.); return mix(w,d,h)-.02*h*(1.-h); }
-float dep(vec2 p){ float s=snowOf(vQ.x); float n=(vn(p*70.+vM.w*50.)-.5)*mix(.007,.013,s)+(vn(p*210.+vM.w*50.)-.5)*.004; float d=sole(p)+n; float D=vM.z*mix(.036,.098,s)*vQ.y; if(vKd.x>.5) D*=vKd.x<1.5?mix(.40,.80,smoothstep(.030,-.050,p.y)):.42; D*=1.-.55*vKd.y; float tread=0.; if(vKd.x<.5){ vec2 u=vec2(p.x*vM.y,p.y); float edge=smoothstep(-.005,-.015,d); if(vM.x>1.1){ float chev=smoothstep(.30,.62,abs(fract((u.y+abs(u.x)*.42)*34.)-.5)*2.), lug=smoothstep(.22,.5,abs(fract(u.y*47.)-.5)*2.)*smoothstep(-.023,-.017,d); float heel=smoothstep(.25,.55,abs(fract(u.y*42.+.2)-.5)*2.)*smoothstep(.004,.009,abs(u.x)); tread=max(u.y>-.045?chev*smoothstep(-.019,-.026,d)*smoothstep(.0025,.006,abs(u.x)):heel*smoothstep(-.012,-.019,d),lug); } else { float wave=smoothstep(.28,.70,sin(u.y*230.+sin(u.x*105.)*1.7)*.5+.5); float ring=smoothstep(.0045,.0015,abs(length(u-vec2(.004,.068))-.021)); tread=max(wave*smoothstep(.024,.030,length(u-vec2(.004,.068))),ring); } tread*=edge*step(.014,abs(u.y+.036))*(1.-vKd.y); } float wall=mix(.012,.022,s)*(vKd.x>.5?.55:1.+.9*vKd.y); float crumbs=(.35+1.3*vn(p*34.+vM.w*9.)*vn(p*88.+vM.w*3.)); float drag=vKd.z>.01?-D*.42*vKd.z*smoothstep(.008,-.012,cap(p,vec2(.004,-.13),vec2(-.012,-.236),.015,.004)+n*.7)*vQ.y:0.; return min(-D*smoothstep(.006,-wall,d),drag)+tread*mix(.0055,.0085,s)*vQ.y+mix(.007,.022,s)*(vKd.x>1.5?.30:vKd.x>.5?.75:1.)*vQ.y*exp(-max(d,0.)*mix(80.,46.,s))*smoothstep(-.006,.010,d)*crumbs*uFine; }
+float dep(vec2 p){ float s=snowOf(vQ.x); float n=(vn(p*70.+vM.w*50.)-.5)*mix(.007,.013,s)+(vn(p*210.+vM.w*50.)-.5)*.004; n*=mix(.22,1.,uFine); float d=sole(p)+n; float D=vM.z*mix(.036,.098,s)*vQ.y; if(vKd.x>.5) D*=vKd.x<1.5?mix(.40,.80,smoothstep(.030,-.050,p.y)):.42; D*=1.-.55*vKd.y; float tread=0.; if(vKd.x<.5){ vec2 u=vec2(p.x*vM.y,p.y); float edge=smoothstep(-.005,-.015,d); if(vM.x>1.1){ float chev=smoothstep(.30,.62,abs(fract((u.y+abs(u.x)*.42)*34.)-.5)*2.), lug=smoothstep(.22,.5,abs(fract(u.y*47.)-.5)*2.)*smoothstep(-.023,-.017,d); float heel=smoothstep(.25,.55,abs(fract(u.y*42.+.2)-.5)*2.)*smoothstep(.004,.009,abs(u.x)); tread=max(u.y>-.045?chev*smoothstep(-.019,-.026,d)*smoothstep(.0025,.006,abs(u.x)):heel*smoothstep(-.012,-.019,d),lug); } else { float wave=smoothstep(.28,.70,sin(u.y*230.+sin(u.x*105.)*1.7)*.5+.5); float ring=smoothstep(.0045,.0015,abs(length(u-vec2(.004,.068))-.021)); tread=max(wave*smoothstep(.024,.030,length(u-vec2(.004,.068))),ring); } tread*=edge*step(.014,abs(u.y+.036))*(1.-vKd.y); } float wall=mix(.012,.022,s)*(vKd.x>.5?.55:1.+.9*vKd.y); float crumbs=(.35+1.3*vn(p*34.+vM.w*9.)*vn(p*88.+vM.w*3.)); float drag=vKd.z>.01?-D*.42*vKd.z*smoothstep(.008,-.012,cap(p,vec2(.004,-.13),vec2(-.012,-.236),.015,.004)+n*.7)*vQ.y:0.; return min(-D*smoothstep(.006,-wall,d),drag)+tread*mix(.0055,.0085,s)*vQ.y+mix(.007,.022,s)*(vKd.x>1.5?.30:vKd.x>.5?.75:1.)*vQ.y*exp(-max(d,0.)*mix(80.,46.,s))*smoothstep(-.006,.010,d)*crumbs*uFine; }
 vec2 PX,PY; vec3 L0,VV; float SH;
 // one look into the print: the colour, and how much of the pixel it fills
 vec4 into(vec2 p,float px){
@@ -378,16 +379,22 @@ vec3 agx(vec3 v){ const mat3 m=mat3(.842479062253094,.0423282422610123,.04237565
 vec3 out_(vec3 v){ const mat3 m=mat3(1.19687900512017,-.0528968517574562,-.0529716355144438,-.0980208811401368,1.15190312990417,-.0980434501171241,-.0990297440797205,-.0989611768448433,1.15107367264116); return m*v; }
 vec3 grade(vec3 c,vec2 u){ c*=uExp*mix(.0,1.,smoothstep(0.,.55,uOpen)); vec2 q=(u-.5)*vec2(min(uRes.x/uRes.y,1.6)*.75,1.); c*=1.-uEdge*smoothstep(.18,.85,dot(q,q)*1.9); c*=1.-uGrad*smoothstep(.42,.72,u.y); c*=(1.-uBurnK.x*burn(u,uBurn[0]))*(1.-uBurnK.y*burn(u,uBurn[1])); c=agx(c); // the last step is a graduated filter: a darker sky behind the title
   float l=dot(c,vec3(.2126,.7152,.0722)); vec3 slope=mix(vec3(1.02,1.01,.985),vec3(.99,1.,1.03),uMood); c=pow(max(c*slope,0.),vec3(mix(1.28,1.38,uMood)*uCon)); l=dot(c,vec3(.2126,.7152,.0722)); c=l+mix(1.20,1.16,uMood)*uSat*(c-l); return clamp(out_(c),0.,1.); }`;
-export const POST_FS = NOISE + GRADE + `uniform sampler2D uTexA,uTexB,uTexC; uniform float uTime,uSoftOn,uSharp,uGlow,uGrain; in vec2 vUV; out vec4 o;
+export const POST_FS = NOISE + GRADE + `uniform sampler2D uTexA,uTexB,uTexC; uniform float uTime,uSoftOn,uSharp,uGlow,uGrain; uniform vec2 uFrom; in vec2 vUV; out vec4 o;
 #ifdef GATHER
 #define small(v) (v)
+// a picture finer than the screen is fitted to the screen's own points here, because the browser would blur it
+vec3 fit(vec2 u){ vec2 p=u*uFrom, c=floor(p-.5)+.5, f=p-c, w0=f*(-.5+f*(1.-.5*f)), w1=1.+f*f*(-2.5+1.5*f), w2=f*(.5+f*(2.-1.5*f)), w3=f*f*(-.5+.5*f), w=w1+w2, m=(c+w2/w)/uFrom, a=(c-1.)/uFrom, b=(c+2.)/uFrom; vec4 s=vec4(texture(uTexA,vec2(m.x,a.y)).rgb,1.)*w.x*w0.y+vec4(texture(uTexA,vec2(a.x,m.y)).rgb,1.)*w0.x*w.y+vec4(texture(uTexA,m).rgb,1.)*w.x*w.y+vec4(texture(uTexA,vec2(b.x,m.y)).rgb,1.)*w3.x*w.y+vec4(texture(uTexA,vec2(m.x,b.y)).rgb,1.)*w.x*w3.y; return max(s.rgb/s.a,0.); }
 #else
 #define small(v) ((v)/(1.+(v)))
 #endif
-void main(){ vec2 u=vUV; vec3 c=texture(uTexA,u).rgb; vec2 px=1./uRes; { vec3 A=texture(uTexA,u+vec2(px.x,0.)).rgb,B=texture(uTexA,u-vec2(px.x,0.)).rgb,C=texture(uTexA,u+vec2(0.,px.y)).rgb,D=texture(uTexA,u-vec2(0.,px.y)).rgb; vec3 m=small(c), a=small(A),b=small(B),e=small(C),f=small(D), lo=min(m,min(min(a,b),min(e,f))), hi=max(m,max(max(a,b),max(e,f))); vec3 k=clamp(m+(m*4.-a-b-e-f)*.25*uSharp,mix(lo,vec3(0.),.18),mix(hi,vec3(.985),.10)); c=k/(1.-min(k,.985)); } if(uSoftOn>.5){ vec4 b=(texture(uTexC,u+px*vec2(1.6,.6))+texture(uTexC,u+px*vec2(-.6,1.6))+texture(uTexC,u+px*vec2(-1.6,-.6))+texture(uTexC,u+px*vec2(.6,-1.6)))*.25; c=mix(c,b.rgb,smoothstep(.10,.45,b.a)); }
+void main(){ vec2 u=vUV; vec3 c=texture(uTexA,u).rgb; vec2 px=1./uRes;
+#ifdef GATHER
+  if(uFrom.x>uRes.x*1.02) c=fit(u);
+#endif
+  { vec3 A=texture(uTexA,u+vec2(px.x,0.)).rgb,B=texture(uTexA,u-vec2(px.x,0.)).rgb,C=texture(uTexA,u+vec2(0.,px.y)).rgb,D=texture(uTexA,u-vec2(0.,px.y)).rgb; vec3 m=small(c), a=small(A),b=small(B),e=small(C),f=small(D), lo=min(m,min(min(a,b),min(e,f))), hi=max(m,max(max(a,b),max(e,f))); vec3 k=clamp(m+(m*4.-a-b-e-f)*.25*uSharp,mix(lo,vec3(0.),.18),mix(hi,vec3(.985),.10)); c=k/(1.-min(k,.985)); } if(uSoftOn>.5){ vec4 b=(texture(uTexC,u+px*vec2(1.6,.6))+texture(uTexC,u+px*vec2(-.6,1.6))+texture(uTexC,u+px*vec2(-1.6,-.6))+texture(uTexC,u+px*vec2(.6,-1.6)))*.25; c=mix(c,b.rgb,smoothstep(.10,.45,b.a)); }
   vec3 bl=texture(uTexB,u).rgb; c=c*.93+bl*mix(.070,.075,uMood)*uGlow; c=grade(c,u); float l=dot(c,vec3(.2126,.7152,.0722)); float g=h2(gl_FragCoord.xy+fract(uTime)*vec2(61.,37.))-.5; c+=g*uGrain*(1.-.6*l); c*=1.-uDim; o=vec4(c,1.); }`;
 
-// ---------- for built-in graphics: a small picture, gathered over many frames into a large one ----------
+// ---------- one picture, gathered from many frames ----------
 // Every frame looks through a slightly different part of each pixel. What was seen before is carried along with the camera, and trusted only as far as it still agrees with what is seen now.
 // First, at the small size: how far away the nearest thing is, and how much the colours around each point differ.
 export const AROUND_FS = `uniform sampler2D uTexA,uDepth; uniform mat4 uP; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1;

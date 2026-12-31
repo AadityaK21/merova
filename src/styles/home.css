@@ -103,7 +103,20 @@ body.home { background: #ee8e0c; overflow-x: hidden; }
 .work__hit { width: calc(var(--steel) * .95); height: calc(var(--steel) * 1.06); }
 .work__word { position: relative; margin-top: 10.5svh; font-size: min(17vw, 14.5svh); line-height: .8; }
 .work__say { position: relative; margin-top: auto; font-size: clamp(1.15rem, min(1.8vw, 3vh), 2rem); font-weight: 640; letter-spacing: -.02em; line-height: 1.15; text-wrap: balance; }
-.work .btn { margin: 2.2svh 0 3.4svh; } .work .papers { position: relative; margin-top: 0; flex: none; } .work .papers span { opacity: 1; }
+.work .btn { margin: 2.2svh 0 7svh; }
+
+/* and after it the forest. src/forest.js turns summer into winter as you scroll */
+@font-face { font-family: 'Instrument Serif'; src: url('../work/after-you/instrument-serif-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Instrument Serif'; src: url('../work/after-you/instrument-serif-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+.forest { --ink: #fff; --btn: #fbf4e6; --btn-side: #8d8573; --btn-ink: #11160f; position: relative; background: #141c18; color: #fbf4e6; }
+.forest.live { height: 270vh; height: 270svh; }
+.forest__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.forest__stage::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(#0a100ea8, #0a100e4d 20%, #0a100e00 38%), linear-gradient(to top, #070b0ed9, #070b0eb8 15%, #070b0e85 27%, #070b0e00 44%); }
+.forest__pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 47% 56%; } .forest canvas, .forest.live picture { display: none; } .forest.live canvas { display: block; } .forest.live .forest__stage::before { display: none; }
+.forest__stage > :is(h3, p, a, footer) { position: relative; z-index: 2; }
+.forest__word { margin-top: 8.4svh; font: 400 min(21vw, 21svh)/.86 Georgia, serif; letter-spacing: -.03em; pointer-events: none; } .forest.near .forest__word { font-family: 'Instrument Serif', Georgia, serif; }
+.forest__say { margin-top: auto; font-size: clamp(1.15rem, min(1.8vw, 3vh), 2rem); font-weight: 640; letter-spacing: -.02em; line-height: 1.15; text-wrap: balance; }
+.forest .btn { margin: 2.2svh 0 3.4svh; } .forest .papers { margin-top: 0; flex: none; } .forest .papers span { opacity: 1; }
 
 /* things shown to the browser once, too faint to see, while the doors are shut */
 .warm { position: fixed; inset: 0; z-index: 61; opacity: .004; overflow: hidden; pointer-events: none; }
@@ -127,10 +140,10 @@ body.home { background: #ee8e0c; overflow-x: hidden; }
   .lift { display: none; }
   .chip { height: 44px; padding: 0 15px; } .chip--solid { padding: 0 18px; } [aria-pressed] > .chip__txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .logo { font-size: 1.4rem; } .logo svg { width: 34px; height: 29px; }
   .sign { width: calc(100vw - 24px); left: 12px; margin-left: 0; padding-top: 70px; } .sign__board { padding: 20px 18px 22px; border-radius: 30px; } .sign__board h2 { font-size: 9.4vw; margin-bottom: 10px; } .line { font-size: min(1.12rem, 2.4vh); line-height: 1.86; } .line :is(input, select, textarea) { font-size: max(16px, 1em); } .line--idea { display: block; } .line--idea textarea { width: 100%; } .sign__end { flex-wrap: wrap; gap: 18px; margin-top: 16px; } .sign__note { font-size: .92rem; }
-  .work__stage { --steel: 36svh; --mid: 45svh; } .work__word { margin-top: max(76px, 11svh); font-size: min(24vw, 12svh); } .work__say { max-width: 16em; } .work .papers { padding-top: 0; }
+  .work__stage { --steel: 36svh; --mid: 45svh; } .work__word { margin-top: max(76px, 11svh); font-size: min(24vw, 12svh); } .work__say { max-width: 16em; } .forest .papers { padding-top: 0; } .forest__word { margin-top: max(84px, 11svh); font-size: min(27vw, 16svh); }
   .stage--flow { padding-top: 54svh; } .papers { height: auto; min-height: 6.2svh; flex-wrap: wrap; justify-content: center; gap: 4px 22px; padding: 14px 0 26px; } .papers a { padding: 8px 0; } .papers span { width: 100%; }
 }
 @media (max-width: 380px) { .chip { padding: 0 11px; white-space: nowrap; } .chip--solid { padding: 0 14px; } }
 @media (max-width: 340px) { .logo span { display: none; } }
-@media (max-height: 540px) { .lift { display: none; } .work__stage { --steel: 40svh; --mid: 43.5svh; } .work__word { margin-top: 14px; font-size: 14svh; } .work .btn { margin: 1.6svh 0 2svh; } .work__say { max-width: none; } .work .papers { flex-wrap: nowrap; min-height: 0; padding: 0; } .work .papers span { width: auto; } }
+@media (max-height: 540px) { .lift { display: none; } .work__stage { --steel: 40svh; --mid: 43.5svh; } .work__word { margin-top: 14px; font-size: 14svh; } .work .btn { margin: 1.6svh 0 6svh; } .work__say { max-width: none; } .forest__word { margin-top: 12px; font-size: 17svh; } .forest .btn { margin: 1.6svh 0 2svh; } .forest .papers { flex-wrap: nowrap; min-height: 0; padding: 0; } .forest .papers span { width: auto; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; } }

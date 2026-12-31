@@ -13,7 +13,7 @@ export class Work {
     hit.addEventListener('pointerenter', e => { if (e.pointerType === 'touch') return; this.hot = true; sound?.play('steel', 1, .5); }); hit.addEventListener('pointerleave', () => { this.hot = false; });
   }
   load() { if (this.asked || this.still) return; this.asked = true; const ks = []; for (const gap of [16, 8, 4, 2, 1]) for (let k = 0; k < steel.n; k += gap) if (k % this.every === 0 && !ks.includes(k)) ks.push(k); // a few spread out first, then the ones between
-    fetch(at + 'still.webp').then(r => r.blob()).then(b => createImageBitmap(b)).then(b => { this.last = b; this.shown = null; }).catch(() => {});   // the finished piece, larger and sharper. Unpacked away from the scrolling, so it arrives without a hitch
+    fetch(at + 'still.webp').then(r => r.blob()).then(b => createImageBitmap(b, this.cv.width > 300 ? { resizeWidth: this.cv.width, resizeHeight: this.cv.height, resizeQuality: 'high' } : {})).then(b => { this.last = b; this.shown = null; }).catch(() => {});   // the finished piece, larger and sharper. Unpacked and sized away from the scrolling, so it arrives without a hitch
     for (const k of ks) { const i = new Image(); i.onload = () => { this.pics[k] = i; this.shown = null; }; i.src = `${at}${String(k).padStart(2, '0')}.webp`; } }
   measure() { this.top = this.el.offsetTop; this.hold = Math.max(1, this.el.offsetHeight - this.el.firstElementChild.offsetHeight); if (this.still) return; const k = Math.min(devicePixelRatio || 1, 2), w = Math.min(2160, Math.round(this.cv.offsetWidth * k)); if (w && this.cv.width !== w) { this.cv.width = w; this.cv.height = Math.round(w * 2 / 3); this.shown = null; } }
   // fade the picture out towards its edges, so it never shows as a box while the room changes colour

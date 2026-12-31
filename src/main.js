@@ -17,13 +17,14 @@ import { Sound } from './ui/sound.js';
 import { react } from './world/react.js';
 import { initForm } from './ui/form.js';
 import { Work } from './work.js';
+import { Forest } from './forest.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement, params = new URLSearchParams(location.search);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches;
 const sections = $$('.floor'), sound = new Sound(), canvas = $('#world'), css = i => getComputedStyle(sections[i]);
 const tint = sections.map((_, i) => ({ ink: css(i).getPropertyValue('--ink').trim(), bg: css(i).getPropertyValue('--bg').trim() }));
-tint.push({ ink: '#0b0b0c', bg: '#c9c8c4' });   // the design work, below the basement
+tint.push({ ink: '#0b0b0c', bg: '#c9c8c4' }, { ink: '#fff', bg: '#141c18' });   // the design work, below the basement: the steel, then the forest
 history.scrollRestoration = 'manual';
 
 /* lift panel */
@@ -34,7 +35,7 @@ initPress(sound, calm);
 const letters = $$('.hop').map(e => new Letters(e, sections.indexOf(e.closest('.floor'))));
 letters.forEach(L => { L.onPluck = (i, e) => { if (!calm) sound.play('felt', i, .35, e.clientX / innerWidth * 2 - 1); }; });
 
-let work = null, W = null, live = null, D = null, pins = null, seam = null, quiz = null, vw = innerWidth, vh = innerHeight, ch = vh, lenis = null, booted = false;
+let work = null, forest = null, W = null, live = null, D = null, pins = null, seam = null, quiz = null, vw = innerWidth, vh = innerHeight, ch = vh, lenis = null, booted = false;
 const pointer = { x: vw / 2, y: vh / 2, on: false }, S = { s: 0, t: 0, floor: 0, play: null, ride: null, mode: 'earth' };
 const signEl = $('#front-door'), sign = { y: new Spring(-1.25, 60, 9), a: new Spring(0, 26, 1.7), on: false };
 const bar = $('.bar'), pushBtn = $('#push'), cabS = { y: new Spring(0, 210, 19) }, shakeS = new Spring(0, 520, 15);
@@ -44,14 +45,14 @@ async function boot() {
   const num = $('#ride-num'), t0 = performance.now(), tick = () => new Promise(r => setTimeout(r, 0));
   await tick();
   try { W = new World(canvas, { quality: q }); } catch { plain(); return; }
-  root.classList.add('gl'); W.dpr = sharp(q); D = new Director(W.run, sections); pins = new Pins(W, () => ({ vw, vh: ch })); pins.rail = $('#lift'); pinAll(); work = new Work($('#work'), { still: calm || !!navigator.connection?.saveData, few: touch, sound, room: (bg, ink) => { Object.assign(tint[8], { bg, ink }); seam.retint(8); if (prevFloorI === 8) $('meta[name=theme-color]').content = bg; } }); seam = new Seam(W, [bar, lift], tint, () => ({ vw, vh: ch }), () => work.y);
+  root.classList.add('gl'); W.dpr = sharp(q); D = new Director(W.run, sections); pins = new Pins(W, () => ({ vw, vh: ch })); pins.rail = $('#lift'); pinAll(); work = new Work($('#work'), { still: calm || !!navigator.connection?.saveData, few: touch, sound, room: (bg, ink) => { Object.assign(tint[8], { bg, ink }); seam.retint(8); if (prevFloorI === 8 && !forest?.covers) $('meta[name=theme-color]').content = bg; } }); forest = new Forest($('#after-you'), { still: work.still, few: touch, sound }); seam = new Seam(W, [bar, lift], tint, () => ({ vw, vh: ch }), () => [work.y, forest.y]);
   await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]); resize();
   const cold = warm();
   // ride up: every floor is rendered once on the way, so nothing stutters later
   const culled = []; W.scene.traverse(o => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } }); // draw even what's off screen, so its shader is ready too
   for (let i = 7; i >= 0; i--) { num.textContent = FLOORS[i].key; const [a, b] = D.span[i]; W.frame(1 / 60, { floor: i, t: (a + b) / 2 }); W.ball.capture(true); await tick(); const left = 620 * (8 - i) / 8 - (performance.now() - t0); if (!calm && left > 0) await new Promise(r => setTimeout(r, left)); }
   culled.forEach(o => { o.frustumCulled = true; }); resize(); if (!params.has('hold')) await fit(tick); setupScroll(); bind(); initForm($('#enquiry'), { onSent: celebrate, sound });
-  const hash = location.hash.slice(1), at = sections.findIndex(s => s.id === hash); if (hash === 'front-door' || hash === 'enquire') toDoor(true); else if (hash === 'work') jump(work.glowing, true); else if (at > 0) jump(D.floorScroll(at, .2), true);
+  const hash = location.hash.slice(1), at = sections.findIndex(s => s.id === hash); if (hash === 'front-door' || hash === 'enquire') toDoor(true); else if (hash === 'work') jump(work.glowing, true); else if (hash === 'after-you') jump(forest.best, true); else if (at > 0) jump(D.floorScroll(at, .2), true);
   cold(); booted = true; last = performance.now(); if (!params.has('hold')) requestAnimationFrame(loop);
   $('#ride').classList.add('open'); if (!calm && scrollY < 10) W.rooms[0].word.L.forEach((l, i) => { l.y.v = 1.5 + i * .35; l.y.s = 0; l.rz.kick((i % 2 ? 1 : -1) * 2); }); setTimeout(() => $('#ride').classList.add('gone'), 1200);
   if (params.has('hold')) physics(); else if (!navigator.connection?.saveData) setTimeout(physics, calm ? 0 : 1250);
@@ -76,7 +77,7 @@ let asked = false; const physics = () => { if (asked) return; asked = true; impo
 // no 3D on this machine: the same words, the same quiz and the same form, as a plain page
 function plain() {
   root.classList.add('no-gl'); $('#ride').classList.add('gone'); canvas.remove(); const go = el => el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
-  new Work($('#work'), { still: true }); $$('[data-floor]').forEach((b, i) => b.addEventListener('click', () => go(sections[i] || $('#work')))); pushBtn.addEventListener('click', () => go(sections[1])); $('[data-roof]').addEventListener('click', () => scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }));
+  new Work($('#work'), { still: true }); new Forest($('#after-you'), { still: true }); $$('[data-floor]').forEach((b, i) => b.addEventListener('click', () => go(sections[i] || $('#work')))); pushBtn.addEventListener('click', () => go(sections[1])); $('[data-roof]').addEventListener('click', () => scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }));
   $$('[data-tint]').forEach(e => { e.style.setProperty('--t-ink', '#1a0c04'); e.style.setProperty('--t-bg', '#fff1d6'); }); sign.on = true; signEl.classList.add('on'); goods(); initForm($('#enquiry'), {}); initQuiz($('#quiz'), { calm: true, sound, take: r => { fill(r); go(signEl); } });
   soundButton(); const spin = () => { requestAnimationFrame(spin); letters.forEach(L => L.step(1 / 60)); stepPress(1 / 60); }; spin();
 }
@@ -94,15 +95,15 @@ function pinAll() {
 
 // where you are, in floors instead of pixels, so turning a phone or resizing the window leaves you in the same room
 function place() {
-  const s = S.now, { i, p, drop } = S.st, a = D.S[7].top, k = s >= work.top ? (s - work.top) / work.hold : (s - a) / (work.top - a);
-  if (s >= work.top) return () => work.top + work.hold * k; if (i === 7) return () => D.S[7].top + (work.top - D.S[7].top) * k; return () => D.S[i].top + D.S[i].hold * p + D.vh * drop;
+  const s = S.now, { i, p, drop } = S.st, a = D.S[7].top, under = s >= work.top ? (s < forest.top ? work : forest) : null, k = under ? (s - under.top) / under.hold : (s - a) / (work.top - a);
+  if (under) return () => under.top + under.hold * k; if (i === 7) return () => D.S[7].top + (work.top - D.S[7].top) * k; return () => D.S[i].top + D.S[i].hold * p + D.vh * drop;
 }
 function resize() {
   vw = innerWidth; vh = innerHeight; D.measure(); W.stageH = D.vh; ch = canvas.clientHeight || vh; W.resize(canvas.clientWidth || vw, ch, W.dpr); W.narrow = vw <= 760;
   // someone in the old city is flying the Merova mark from their own roof
   if (W.narrow) { W.kiteX = 3.35; W.kiteY = 1.9; W.kiteS = .36; W.kiteA = [2.2, -2.6]; } else { W.kiteX = -Math.min(5.9, W.aspect * 5 - 1.6); W.kiteY = -1.05; W.kiteS = .52; W.kiteA = [-1.9, -2.9]; }
   pins.measure(); const top = sections.map(s => s.firstElementChild.getBoundingClientRect().top); letters.forEach(L => L.measure(top[L.room]));
-  seam.measure(); work.measure();
+  seam.measure(); work.measure(); forest.measure();
 }
 function setupScroll() {
   if (!calm && !touch) { lenis = new Lenis({ lerp: .095, wheelMultiplier: .95, autoRaf: false }); }
@@ -129,7 +130,7 @@ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), near = new THREE.V
 let recheck = () => {}, moveGrab = () => {}, checked = 0;
 const sight = () => { ndc.set(pointer.x / vw * 2 - 1, -(pointer.y / ch) * 2 + 1); ray.setFromCamera(ndc, W.cam); };
 function aim(e) { pointer.x = e.clientX; pointer.y = e.clientY; pointer.on = true; sight(); }
-const solid = e => e.target.closest?.('a,button,input,select,textarea,label,.sign__board,.papers,.quiz__end,.work');
+const solid = e => e.target.closest?.('a,button,input,select,textarea,label,.sign__board,.papers,.quiz__end,.work,.forest');
 function pick() {
   const f = W.floor, objs = [], map = new Map(), add = (o, v) => { objs.push(o); map.set(o, v); }, loose = [];
   W.rooms.forEach((r, i) => { if (Math.abs(i - f) > .98) return; for (const p of r.pokes) if (p.obj.visible) add(p.hit || p.obj, p); const sim = live && (i === 4 ? live.A : i === 6 ? live.B : null); if (sim) for (const it of sim.items) { const l = it.word?.L.find(l => l.g === it.mesh), v = { item: it, sim, letter: l, over: on => l ? r.over(l, on) : live.point(it, on) }; add(l ? l.hit : it.mesh, v); if (!l) loose.push(v); } });
@@ -169,7 +170,8 @@ function bind() {
   $$('a[href="#front-door"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); toDoor(a.classList.contains('skip'), () => $('#q-name').focus({ preventScroll: true })); }));
   $$('a[href="#work"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); jump(work.glowing); }));
   // tabbing to something on another floor takes you there
-  work.el.addEventListener('focusin', e => { if (e.target.matches(':focus-visible') && !work.covers) jump(work.glowing, true); });
+  work.el.addEventListener('focusin', e => { if (e.target.matches(':focus-visible') && (!work.covers || forest.y < vh)) jump(work.glowing, true); });
+  forest.el.addEventListener('focusin', e => { if (e.target.matches(':focus-visible') && !forest.covers) jump(forest.best, true); });
   sections.forEach((s, i) => s.addEventListener('focusin', e => { if (i === 6) { if (!sign.on) { toDoor(true); sign.y.v = -.3; } return; } if (e.target.matches(':focus-visible') && Math.round(W.floor) !== i) jump(D.floorScroll(i, i === 0 || i === 7 ? 0 : .3), true); }));
   soundButton();
   const mode = m => { S.mode = m; live?.gravity(m); $$('[data-gravity]').forEach(o => o.setAttribute('aria-pressed', o.dataset.gravity === m)); };
@@ -199,7 +201,7 @@ function tumble(st, pt) {
   else if (S.fell && (over(out) || over(top) || S.t > out || S.t < top)) { S.fell = false; S.fix = 2.6; if (st.i === 4) sound.play('mend', 0, .6); }
 }
 
-let last = 0, slow = 0, seen = 0, prevFloorI = -1;
+let last = 0, slow = 0, seen = 0, prevFloorI = -1, dark = false;
 function loop(now) { requestAnimationFrame(loop); const raw = (now - last) / 1000; last = now; step(clamp(raw, .001, .05)); // keep it smooth on weaker GPUs: shed resolution first, then ambient occlusion
   if (!document.hidden && raw < .2) { seen++; slow = slow * .96 + raw * 1000 * .04; if (seen > 150 && slow > 24) { seen = 0; if (W.dpr > 1.05) { W.dpr = Math.max(1, W.dpr * .78); } else if (W.ao?.enabled) W.ao.enabled = false; else if (W.dpr > .7) W.dpr *= .85; W.resize(canvas.clientWidth, canvas.clientHeight, W.dpr); } } }
 function step(dt) {
@@ -224,13 +226,14 @@ function step(dt) {
     if (st.floor > 5.2 && st.floor < 6.95) { const before = S.t < W.run.marks.land6 + .02, cheer = S.cheer > 0; if (cheer) S.cheer -= dt; live.reset(live.B, dt, (before || cheer) && !live.B.grab); const P = W.rooms[6].word, near = b.x - (P.g.position.x + P.width / 2) < 1.1; if (near && !before && !cheer && !P.loose) live.rouse(live.B); live.B.setBall(b, S.t > W.run.marks.land6 - .4 && !cheer); live.B.step(dt, hit('block', 1200, 9000)); }
     if (st.floor > 4.1 && st.floor < 5.95) { live.C.move(dt); live.C.step(dt, hit('marble', 260, 1500)); }
   }
-  work.step(dt, clamp(s, 0, D.max), vh); if (st.floor > 5.2) work.load();
+  work.step(dt, clamp(s, 0, D.max), vh); forest.step(dt, clamp(s, 0, D.max), vh); if (st.floor > 5.2) work.load(); if (st.floor > 6.6) forest.load();
   if (work.covers) W.floor = st.floor; else W.frame(dt, { floor: st.floor, t: S.t });   // nothing to draw once the last floor fills the screen
   const air = !W.ball.group.visible || !W.run.down.some(([a, b]) => S.t >= a && S.t <= b); sound.roll(air ? 0 : Math.abs(v) * W.ballSpeed, clamp(W.ballPos.x / 8, -1, 1), clamp(Math.round(st.floor), 0, 7)); sound.at(st.floor);
   pins.step(st.floor); seam.step(st.floor); letters.forEach(L => L.step(dt)); stepPress(dt); ui(st, dt);
 }
 function ui(st, dt) {
   const cur = clamp(Math.round(st.floor - .02), 0, 8); if (cur !== prevFloorI) { liftBtns.forEach((b, i) => b.setAttribute('aria-current', i === cur)); if (prevFloorI >= 0) sound.play('latch', cur, .35); prevFloorI = cur; $('meta[name=theme-color]').content = tint[cur].bg; if (cur === 3 && calm) goods.pick(goods.k ?? 0, false, false); }
+  if (cur === 8 && forest.covers !== dark) { dark = forest.covers; $('meta[name=theme-color]').content = tint[dark ? 9 : 8].bg; } else if (cur !== 8) dark = false;
   // while the ball is inside the machine, scrolling turns out one thing after another; pointing at one yourself always wins
   if (st.i === 3 && !calm) { const k = clamp(Math.floor((st.p - .07) / .19), 0, 3); if (k !== goods.at) { goods.at = k; goods.pick(k, false, false); if (st.p > .01 && st.p < 1) sound.play('wood', k * 3, .5); } }
   const n = clamp(st.floor, 0, 8), size = 47; cabS.y.to = Math.round(n * 1000) / 1000 * size; const y = calm ? (cabS.y.v = cabS.y.to) : cabS.y.step(dt), sq = clamp(Math.abs(cabS.y.s) * .0011, 0, .5); cab.style.transform = `translateY(${y.toFixed(1)}px) scale(${1 - sq * .4}, ${1 + sq})`;

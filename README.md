@@ -12,7 +12,7 @@ The site is a building cut open. An idea, a lump of clay, gets pushed off the ro
 | 1 | `#play` | PLAY | Five questions answered with marbles on a balance. The result can be written into the enquiry form. |
 | G | `#front-door` | OPEN | The ball bowls over the wordmark. The enquiry form hangs here. |
 | B | `#basement` | ONE | Who does what, and the way down to the design work. |
-| W | `#work` | WORK | Design work. Scrolling heats a steel F until it glows, then lets it cool. Opens `/work/foundry`. Not part of the 3D building. |
+| W | `#work` | WORK | Design work. Scrolling heats a steel F until it glows, then lets it cool. Opens `/work/foundry`. Below it, `#after-you`: scrolling turns a forest from summer to winter, and pointing at the snow brings the summer back for a moment. Opens `/work/after-you`. Not part of the 3D building. |
 
 Contact, brand and 404 each open on one live floor with a word of its own. The legal pages are plain on purpose.
 
@@ -35,7 +35,9 @@ npm run preview  # http://localhost:5181, the built site with the live security 
 | `src/docs/` | Text of the five legal pages |
 | `foundry.html`, `api/foundry.js` | `/foundry`: the Foundry rebuild prompt, behind an access code that the server checks. Shared by direct link, so it isn't in the sitemap or linked from other pages. The prompt is not in this repository: see [Access codes](#access-codes) |
 | `work/foundry.html`, `src/work/foundry/` | `/work/foundry`: Foundry, a design study about steel and heat. It keeps its own look and type (Archivo, SIL OFL 1.1) and shares nothing with the building. `metal.js` is the physics, `foundry.js` draws it |
-| `src/work.js`, `src/data/steel.json` | The Work floor at the end of the home page. It plays photographs of the real steel, so there is no second 3D scene |
+| `work/after-you.html`, `src/work/after-you/` | `/work/after-you`: After You, a love story you walk through, in a forest made entirely by code. It keeps its own look and type (Instrument Serif, SIL OFL 1.1) and shares nothing with the building. `main.js` runs the story, `scene.js` builds and draws the forest, `shaders.js` is the light and snow, `settings.json` holds the words. On built-in graphics each picture is drawn small and gathered over many frames |
+| `src/work.js`, `src/data/steel.json` | The steel on the Work floor of the home page. It plays photographs of the real steel, so there is no second 3D scene |
+| `src/forest.js`, `src/data/forest.json` | The forest below it, at the very end of the page. It dissolves between photographs of the real forest and draws the snow, the leaves and the melting on top |
 | `src/partials/` | Shared head, header and footer, inserted by `vite.config.js` |
 | `src/main.js`, `src/director.js` | Home page: scroll to story position, clicks, dragging, lift, sound |
 | `src/world/path.js` | The ball's whole journey as pure maths, so it plays the same in both directions |
@@ -53,7 +55,7 @@ npm run preview  # http://localhost:5181, the built site with the live security 
 | `parked/` | The previous site: accounts, Razorpay, old pages, portfolio. Not deployed. |
 | `parked/building/` | The Merova Fit page, screens, logos and 3D shelf from this design. Not deployed. |
 
-`npm run bake` re-simulates the dominoes into `src/data/`. `npm run type` redraws the typeface. `node scripts/steel.mjs` photographs the steel again for the Work floor and the share image (start `npm run dev` first). Run them only after changing those things.
+`npm run bake` re-simulates the dominoes into `src/data/`. `npm run type` redraws the typeface. `node scripts/steel.mjs` photographs the steel again for the Work floor and the share image, and `node scripts/forest.mjs` does the same for the forest (start `npm run dev` first). Run them only after changing those things.
 
 ## Access codes
 
@@ -70,7 +72,7 @@ node scripts/codes.mjs ../foundry-private ../PROMPT.md 20   # 20 new codes, adde
 Start `npm run dev` first, or `npm run build` and `npm run preview`, then point the scripts at it with `$env:URL = 'http://localhost:5181/'`. They use installed Chrome (`CHROME_PATH` to change it) and mock every form request.
 
 ```powershell
-node scripts/interact.mjs                              # home: push, throw, lift, quiz, hover, the Work floor, forms, keyboard, reduced motion, no WebGL. Add a job name to run one
+node scripts/interact.mjs                              # home: push, throw, lift, quiz, hover, the Work floor, the forest, forms, keyboard, reduced motion, no WebGL. Add a job name to run one
 node scripts/inner.mjs                                 # inner pages: hover, forms, every internal link
 node scripts/listen.mjs                                # record the site's real sound to .shots/ and measure it
 node scripts/drive.mjs 1440 900                        # frame times floor by floor; set $env:LOW = 1 for integrated graphics

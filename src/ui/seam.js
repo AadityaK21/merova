@@ -5,19 +5,22 @@ import { roomY, FLOOR, SLAB } from '../world/path.js';
 import { FRONT, BACK } from '../world/rooms/common.js';
 const v = new THREE.Vector3(), all = r => [r, ...r.querySelectorAll('*')];
 export class Seam {
-  constructor(W, els, tints, size) {
-    this.W = W; this.tints = tints; this.size = size;
+  // foot: how far down the screen the last floor starts. It is part of the page, not of the building
+  constructor(W, els, tints, size, foot) {
+    this.W = W; this.tints = tints; this.size = size; this.foot = foot;
     this.parts = els.map(el => { const c = el.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.inert = true; c.classList.add('under'); for (const e of all(c)) { e.removeAttribute('id'); e.removeAttribute('aria-live'); if (e.matches('a,button')) e.tabIndex = -1; } el.after(c); return { el, c, a: all(el), b: all(c), i: -1, split: false }; });
   }
   measure() { for (const p of this.parts) { const r = p.el.getBoundingClientRect(); p.top = r.top; p.h = r.height; } }
   // where floor i stops on the screen: the bottom edge of its slab, or the far edge of its underside once you can see that
   edge(i, vw, vh) { return Math.max(...[FRONT, BACK].map(z => this.W.cam.px(v.set(0, roomY(i) + FLOOR - SLAB, z), vw, vh).y)); }
   paint(e, i) { e.style.setProperty('--t-ink', this.tints[i].ink); e.style.setProperty('--t-bg', this.tints[i].bg); }
+  // the last floor's light has changed
+  retint(i) { for (const p of this.parts) { if (p.i === i) { p.flip = true; p.el.classList.add('flip'); this.paint(p.el, i); } if (p.ci === i) this.paint(p.c, i); } }
   step(floor) {
-    const { vw, vh } = this.size(), k = Math.max(0, Math.floor(floor) - 1), ys = []; for (let i = k; i < Math.min(7, k + 4); i++) ys.push([i, this.edge(i, vw, vh)]);
+    const { vw, vh } = this.size(), k = Math.max(0, Math.floor(floor) - 1), ys = []; for (let i = k; i < Math.min(7, k + 4); i++) ys.push([i, this.edge(i, vw, vh)]); ys.push([7, this.foot()]);
     for (const p of this.parts) {
       if (!p.h) continue; if (p.flip) { p.flip = false; p.el.classList.remove('flip'); }
-      const cut = ys.find(q => q[1] > p.top), i = cut ? cut[0] : 7, y = cut ? cut[1] - p.top : 1e9, split = y < p.h;
+      const cut = ys.find(q => q[1] > p.top), i = cut ? cut[0] : 8, y = cut ? cut[1] - p.top : 1e9, split = y < p.h;
       if (i !== p.i) { p.i = i; p.flip = true; p.el.classList.add('flip'); this.paint(p.el, i); }
       if (split) {
         if (p.ci !== i + 1) { p.ci = i + 1; this.paint(p.c, i + 1); } const at = y.toFixed(1) + 'px'; p.el.style.setProperty('--cut', at); p.c.style.setProperty('--cut', at); p.c.classList.toggle('away', p.el.classList.contains('away'));

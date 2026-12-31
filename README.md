@@ -11,7 +11,8 @@ The site is a building cut open. An idea, a lump of clay, gets pushed off the ro
 | 2 | `#break` | BREAK | Everything is loose, the word too. The ball knocks it down on the way through and it's put back as you leave. Pick up any letter and the rest is yours until you leave. Change gravity, press Fix it. |
 | 1 | `#play` | PLAY | Five questions answered with marbles on a balance. The result can be written into the enquiry form. |
 | G | `#front-door` | OPEN | The ball bowls over the wordmark. The enquiry form hangs here. |
-| B | `#basement` | ONE | Who does what, and the way back up. |
+| B | `#basement` | ONE | Who does what, and the way down to the design work. |
+| W | `#work` | WORK | Design work. Scrolling heats a steel F until it glows, then lets it cool. Opens `/work/foundry`. Not part of the 3D building. |
 
 Contact, brand and 404 each open on one live floor with a word of its own. The legal pages are plain on purpose.
 
@@ -33,6 +34,8 @@ npm run preview  # http://localhost:5181, the built site with the live security 
 | `index.html`, `contact.html`, `brand.html`, `404.html` | Page copy. Edit these directly. |
 | `src/docs/` | Text of the five legal pages |
 | `foundry.html`, `api/foundry.js` | `/foundry`: the Foundry rebuild prompt, behind an access code that the server checks. Shared by direct link, so it isn't in the sitemap or linked from other pages. The prompt is not in this repository: see [Access codes](#access-codes) |
+| `work/foundry.html`, `src/work/foundry/` | `/work/foundry`: Foundry, a design study about steel and heat. It keeps its own look and type (Archivo, SIL OFL 1.1) and shares nothing with the building. `metal.js` is the physics, `foundry.js` draws it |
+| `src/work.js`, `src/data/steel.json` | The Work floor at the end of the home page. It plays photographs of the real steel, so there is no second 3D scene |
 | `src/partials/` | Shared head, header and footer, inserted by `vite.config.js` |
 | `src/main.js`, `src/director.js` | Home page: scroll to story position, clicks, dragging, lift, sound |
 | `src/world/path.js` | The ball's whole journey as pure maths, so it plays the same in both directions |
@@ -50,7 +53,7 @@ npm run preview  # http://localhost:5181, the built site with the live security 
 | `parked/` | The previous site: accounts, Razorpay, old pages, portfolio. Not deployed. |
 | `parked/building/` | The Merova Fit page, screens, logos and 3D shelf from this design. Not deployed. |
 
-`npm run bake` re-simulates the dominoes into `src/data/`. `npm run type` redraws the typeface. Run them only after changing those things.
+`npm run bake` re-simulates the dominoes into `src/data/`. `npm run type` redraws the typeface. `node scripts/steel.mjs` photographs the steel again for the Work floor and the share image (start `npm run dev` first). Run them only after changing those things.
 
 ## Access codes
 
@@ -67,7 +70,7 @@ node scripts/codes.mjs ../foundry-private ../PROMPT.md 20   # 20 new codes, adde
 Start `npm run dev` first, or `npm run build` and `npm run preview`, then point the scripts at it with `$env:URL = 'http://localhost:5181/'`. They use installed Chrome (`CHROME_PATH` to change it) and mock every form request.
 
 ```powershell
-node scripts/interact.mjs                              # home: push, throw, lift, quiz, hover, forms, keyboard, reduced motion, no WebGL. Add a job name to run one
+node scripts/interact.mjs                              # home: push, throw, lift, quiz, hover, the Work floor, forms, keyboard, reduced motion, no WebGL. Add a job name to run one
 node scripts/inner.mjs                                 # inner pages: hover, forms, every internal link
 node scripts/listen.mjs                                # record the site's real sound to .shots/ and measure it
 node scripts/drive.mjs 1440 900                        # frame times floor by floor; set $env:LOW = 1 for integrated graphics
@@ -84,7 +87,7 @@ node scripts/og.mjs                                    # re-photograph the share
 ## Rules that stay
 
 - One word per floor, one line under it. If a line isn't needed, cut it.
-- Merova Fit and other app or site showcases stay off the site for now. The policy pages still cover Merova Fit because it has users.
+- Design work goes on the Work floor, each piece with its own page under `/work/`. Merova Fit and other app or client site showcases stay off the site for now. The policy pages still cover Merova Fit because it has users.
 - No invented clients, testimonials, prices, outcomes or capabilities.
 - Keep the owner's personal name off marketing pages. Plain English, no em dashes.
 - Only the thing under the arrow answers a click. Bare wall moves nothing. A gap inside a letter counts as the letter.

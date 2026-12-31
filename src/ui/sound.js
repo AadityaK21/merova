@@ -36,6 +36,6 @@ export class Sound {
   // which room we're standing in
   at(f) {
     if (!this.on || !this.c) return; const c = this.c, k = clamp(Math.round(f), 0, 7), t = c.currentTime; if (k !== this.room) { this.room = k; this.turn ^= 1; const V = this.verb[this.turn], old = this.verb[this.turn ^ 1]; if (V.k !== k) { this.irs ||= {}; const ir = this.irs[k] ||= (() => { const [L, R] = impulse(c.sampleRate, k), b = c.createBuffer(2, L.length, c.sampleRate); b.copyToChannel(L, 0); b.copyToChannel(R, 1); return b; })(); V.v.buffer = ir; V.k = k; } V.g.gain.setTargetAtTime(ROOMS[k].wet, t, .12); old.g.gain.setTargetAtTime(0, t, .25); const [hz, q, lv, hum] = AIR[k]; this.wind.frequency.setTargetAtTime(hz, t, .4); this.wind.Q.setTargetAtTime(q, t, .4); this.windG.gain.setTargetAtTime(lv, t, .5); this.humG.gain.setTargetAtTime(hum, t, .5); }
-    if (k === 7 && t > (this.drip || 0)) { if (this.drip) this.play('drip', 0, .3 + Math.random() * .5, Math.random() * 2 - 1); this.drip = t + 2 + Math.random() * 6; }
+    if (k === 7 && f < 7.7 && t > (this.drip || 0)) { if (this.drip) this.play('drip', 0, .3 + Math.random() * .5, Math.random() * 2 - 1); this.drip = t + 2 + Math.random() * 6; }
   }
 }

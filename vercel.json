@@ -8,8 +8,8 @@
   "redirects": [
     { "source": "/services", "destination": "/#make", "permanent": false },
     { "source": "/about", "destination": "/#basement", "permanent": false },
-    { "source": "/work", "destination": "/#play", "permanent": false },
-    { "source": "/work/:path*", "destination": "/#play", "permanent": false },
+    { "source": "/work", "destination": "/#work", "permanent": false },
+    { "source": "/work/:path((?!foundry/?$).*)", "destination": "/#work", "permanent": false },
     { "source": "/fit", "destination": "/", "permanent": false },
     { "source": "/(login|signup|account|forgot-password|reset-password)", "destination": "/contact", "permanent": false }
   ],

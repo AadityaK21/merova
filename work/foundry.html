@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<title>Foundry. Steel remembers how hot it got · Merova</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A design study by Merova. Press and hold a cold steel mark. It glows while it is hot, and keeps the colour when it cools.">
+<meta name="theme-color" content="#c9c8c4">
+<link rel="canonical" href="https://merova.app/work/foundry">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-14 -2 128 128'%3E%3Cpath d='M0 0H100V36H43a3 3 0 0 0 0 6H78V76A42 42 0 0 0 36 118V124H0Z' fill='%231d4f88'/%3E%3C/svg%3E"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Merova"><meta property="og:locale" content="en_IN"><meta property="og:url" content="https://merova.app/work/foundry">
+<meta property="og:title" content="Foundry. Steel remembers how hot it got."><meta property="og:description" content="Press and hold a cold steel mark. It glows while it is hot, and keeps the colour when it cools."><meta property="og:image" content="https://merova.app/assets/og/foundry.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A thick steel letter F, tempered blue, purple and straw yellow by heat">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/src/work/foundry/foundry.css">
+<script src="/assets/work/js.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="stage" id="stage">
+  <canvas id="view" aria-hidden="true"></canvas>
+  <svg class="poster" id="poster" viewBox="0 0 100 124" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="bare" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e8e5"/><stop offset=".45" stop-color="#a9a8a5"/><stop offset="1" stop-color="#73726f"/></linearGradient>
+      <linearGradient id="done" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3b893"/><stop offset=".22" stop-color="#a07a1a"/><stop offset=".38" stop-color="#7e4012"/><stop offset=".5" stop-color="#5c1a42"/><stop offset=".62" stop-color="#3c2164"/><stop offset=".78" stop-color="#1d4f88"/><stop offset="1" stop-color="#4680a4"/></linearGradient>
+    </defs>
+    <path d="M0 0H100V36H43a3 3 0 0 0 0 6H78V76A42 42 0 0 0 36 118V124H0Z"/>
+  </svg>
+</div>
+
+<button class="mark" id="mark" type="button" aria-label="Steel mark" aria-describedby="mark-help"></button>
+<p id="mark-help" class="unseen">Hold Space or Enter to heat the steel. Arrow keys move the hot point. The colours left behind are read out when it cools.</p>
+<div class="spot" id="spot" aria-hidden="true"></div>
+<p class="unseen" id="says" role="status"></p>
+
+<header>
+  <div class="names">
+    <a class="maker" href="/#work" aria-label="Merova, back to the design work"><svg viewBox="10 16 80 68" aria-hidden="true" focusable="false"><polygon points="84,78 84,22 42,64 42,78" opacity=".45"/><polygon points="16,78 16,22 58,64 58,78"/></svg></a>
+    <a class="brand" href="#main">
+      <span class="badge"><svg viewBox="0 0 100 124" aria-hidden="true" focusable="false"><path d="M0 0H100V36H43a3 3 0 0 0 0 6H78V76A42 42 0 0 0 36 118V124H0Z"/></svg><canvas id="badge" aria-hidden="true"></canvas></span>
+      Foundry
+    </a>
+  </div>
+  <nav aria-label="Sections">
+    <a href="#heat">Heat</a>
+    <a href="#colour">Colour</a>
+    <a href="#controls">Controls</a>
+    <a href="#cast">Cast</a>
+  </nav>
+  <p class="reading" aria-hidden="true"><span data-name>Cold steel</span><b data-temp>21 °C</b></p>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <section class="hero" data-view="cold">
+    <div class="copy">
+      <h1 id="title"><span>Steel remembers</span> <span>how hot it got.</span></h1>
+      <p class="lead">Press and hold the mark. It glows while it is hot. When it cools, the colour stays.</p>
+      <p class="actions">
+        <a class="steel" href="#cast"><span>Cast your own letters</span></a>
+        <a class="plain" href="#heat">See how it works</a>
+      </p>
+    </div>
+    <p class="hint" id="hint"><span class="by-mouse">Press and hold the steel</span><span class="by-touch">Hold the steel, then drag</span></p>
+  </section>
+
+  <section id="heat" aria-label="Heat">
+    <article data-view="tint">
+      <div class="copy">
+        <h2>At 290 °C, colour appears.</h2>
+        <p>Hot steel grows a skin of oxide only tens of nanometres thick. Light bounces off the top and the bottom of that skin, and some colours cancel out. The first one left is yellow.</p>
+      </div>
+    </article>
+    <article data-view="glow">
+      <div class="copy">
+        <h2>At 525 °C, it starts to glow.</h2>
+        <p>The room goes dark so you can see it. Smiths work in the shade for the same reason: they judge heat by eye.</p>
+      </div>
+    </article>
+    <article data-view="orange">
+      <div class="copy">
+        <h2>Near 1,000 °C, it is orange.</h2>
+        <p>Heat runs through the metal, not through the air. Watch it go around the slot and out along each arm.</p>
+      </div>
+    </article>
+  </section>
+
+  <section id="colour" data-view="finish">
+    <div class="copy">
+      <h2>The glow goes. The colour stays.</h2>
+      <p>Each band marks the highest temperature that spot reached. Nothing is painted on.</p>
+      <div class="temper">
+        <label for="temper">Heat the whole mark to one temperature</label>
+        <div class="track"><canvas id="scale" aria-hidden="true"></canvas><input id="temper" type="range" min="200" max="620" step="5" value="450"></div>
+        <p class="result"><output id="temper-out" for="temper">450 °C</output><span id="temper-name">Dark purple</span></p>
+      </div>
+      <p class="actions"><button class="plain" id="polish" type="button">Polish it back to bare steel</button></p>
+    </div>
+  </section>
+
+  <section id="controls" data-view="controls">
+    <div class="copy">
+      <h2>Heat is feedback.</h2>
+      <p>The same steel makes the controls. Heat shows where you are and how far you have got. Blue means done.</p>
+      <dl class="kit">
+        <div><dt>Button</dt><dd><button class="steel" type="button" id="demo-press"><span>Press me</span></button></dd><dd class="note">Warms where you touch it, then polishes itself clean.</dd></div>
+        <div><dt>Hold to confirm</dt><dd><button class="steel" type="button" id="demo-hold" data-steel="hold" data-done="Confirmed"><span>Hold to confirm</span></button></dd><dd class="note">For actions you cannot undo. Let go early and it cools.</dd></div>
+        <div><dt id="switch-name">Switch</dt><dd><button class="steel switch" type="button" role="switch" aria-checked="false" aria-labelledby="switch-name" id="demo-switch" data-steel="switch"></button></dd><dd class="note" id="switch-note">Off. Bare steel.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="cast" data-view="cast">
+    <div class="copy">
+      <h2>Cast your own.</h2>
+      <p>Any letters, in any script. They are poured glowing hot, then cool with their own colours. Press them to add more.</p>
+      <form id="cast-form" autocomplete="off">
+        <label for="letters">Your letters, up to 8</label>
+        <div class="row">
+          <input id="letters" name="letters" type="text" maxlength="24" spellcheck="false" autocapitalize="characters" enterkeyhint="done" aria-describedby="cast-note">
+          <button class="steel" type="submit"><span>Cast it</span></button>
+        </div>
+        <p class="note" id="cast-note" role="status"></p>
+      </form>
+      <p class="actions">
+        <button class="plain" id="save" type="button">Save as an image</button>
+        <button class="plain" id="restore" type="button" hidden>Bring back the F</button>
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="copy">
+    <p>Foundry is a design study by Merova. The workshop is fictional and the metallurgy is real.</p>
+    <p>Temperatures are approximate, for 304 stainless steel heated in air, after the heat-tint chart of the British Stainless Steel Association. Times are shortened.</p>
+    <p class="actions"><a class="steel" href="/#front-door"><span>Start a project</span></a><a class="plain" href="/#work">Back to merova.app</a></p>
+  </div>
+</footer>
+
+<script type="module" src="/src/work/foundry/foundry.js"></script>
+</body>
+</html>

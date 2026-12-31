@@ -12,7 +12,8 @@ const out = await p.evaluate(async () => {
   const grab = () => { g.drawImage(cv, 0, 0, c.width, c.height); return g.getImageData(0, 0, c.width, c.height).data; };
   const diff = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 60) n++; return n / (a.length / 4) * 100; };
   const vh = innerHeight, rows = []; let prev = null, k = 0; const ds = [];
-  const v = window.__dir || 1, from = v > 0 ? 0 : D.max, to = v > 0 ? D.max : 0; window.__go(from, 90);
+  const end = document.querySelector('#work').offsetTop - 1, v = window.__dir || 1, from = v > 0 ? 0 : end, to = v > 0 ? end : 0;   // the building isn't drawn once the last floor covers it
+  window.__go(from, 90);
   for (let s = from; v > 0 ? s < to : s > to; s += v * vh * .01) { window.__go(s, 1); const d = grab(); if (prev) ds.push([s / vh, S.st.floor, diff(prev, d)]); prev = d; if (++k % 40 === 0) await new Promise(r => setTimeout(r, 0)); }
   // a jump is a frame that changed far more than the frames on both sides of it
   for (let i = 3; i < ds.length - 3; i++) { const around = [ds[i - 3], ds[i - 2], ds[i - 1], ds[i + 1], ds[i + 2], ds[i + 3]].map(e => e[2]).sort((a, b) => a - b)[3]; if (ds[i][2] > 2.2 && ds[i][2] > around * 1.9 + 1) rows.push(`${ds[i][0].toFixed(2)}vh floor ${ds[i][1].toFixed(2)}: ${ds[i][2].toFixed(1)}% changed (around: ${around.toFixed(1)}%)`); }

@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const PAGES = ['index', 'contact', 'brand', 'privacy', 'terms', 'refund', 'shipping', 'delete-account', 'foundry', '404'];
+export const PAGES = ['index', 'contact', 'brand', 'privacy', 'terms', 'refund', 'shipping', 'delete-account', 'foundry', 'work/foundry', '404'];
 const read = f => fs.readFileSync(path.resolve(import.meta.dirname, f), 'utf8');
 const attr = s => s.trim().replace(/&(?!\w+;)/g, '&amp;').replace(/"/g, '&quot;');
 // <!-- @head path | title | description | theme colour -->, <!-- @bar -->, <!-- @papers -->, <!-- @doc name -->
@@ -14,7 +14,7 @@ function partials(html) {
     .replace(/<!--[\s\S]*?-->\n?/g, '');
 }
 // the live site serves /fit, not /fit.html; do the same locally
-const clean = root => s => { s.middlewares.use((req, _res, next) => { const [u, q] = req.url.split('?'); if (/^\/[\w-]+$/.test(u) && fs.existsSync(path.join(root(s), u.slice(1) + '.html'))) req.url = u + '.html' + (q ? '?' + q : ''); next(); }); };
+const clean = root => s => { s.middlewares.use((req, _res, next) => { const [u, q] = req.url.split('?'); if (/^\/[\w/-]*[\w-]$/.test(u) && fs.existsSync(path.join(root(s), u.slice(1) + '.html'))) req.url = u + '.html' + (q ? '?' + q : ''); next(); }); };
 
 // preview answers with the same security headers as the live site, so a blocked script shows up here first
 const live = Object.fromEntries(JSON.parse(read('vercel.json')).headers[0].headers.map(h => [h.key, h.value.replace('; upgrade-insecure-requests', '')]).filter(([k]) => k !== 'Strict-Transport-Security'));

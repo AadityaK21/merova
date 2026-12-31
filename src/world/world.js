@@ -66,7 +66,7 @@ export class World {
     this.ball.group.position.set(p.x, p.y, p.z); this.ball.group.scale.set(1 + flat * .55, 1 - flat, 1 + flat * .55); this.ball.set({ t, marks: this.run.marks }, p.rot);
     { const a = sampleRun(this.run, t - .02, this._a ||= {}), ax = a.x, ay = a.y, b = sampleRun(this.run, t + .02, this._a); this.ball.seat(b.x - ax, b.y - ay, on.roll, on.bounce); this.ballSpeed = Math.hypot(b.x - ax, b.y - ay) / .04; }
     this.setLight(floor);
-    this.rooms.forEach((r, i) => { if (!r) return; const d = Math.abs(i - floor); r.group.visible = d < 1.02; r.body.visible = floor - i < .98; if (d < 1.08) r.update(dt, this); });   // updated a touch before it's seen, so nothing is caught where it used to be
+    this.rooms.forEach((r, i) => { if (!r) return; const d = Math.abs(i - floor); r.group.visible = d < 1.02; r.body.visible = i === 7 || floor - i < .98; if (d < 1.08) r.update(dt, this); });   // updated a touch before it's seen, so nothing is caught where it used to be. Nothing is built under the basement to hide its last few pixels, so it stays
     this.ball.capture(); this.composer.render(dt);
   }
 }

@@ -52,7 +52,7 @@ async function boot() {
   const culled = []; W.scene.traverse(o => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } }); // draw even what's off screen, so its shader is ready too
   for (let i = 7; i >= 0; i--) { num.textContent = FLOORS[i].key; const [a, b] = D.span[i]; W.frame(1 / 60, { floor: i, t: (a + b) / 2 }); W.ball.capture(true); await tick(); const left = 620 * (8 - i) / 8 - (performance.now() - t0); if (!calm && left > 0) await new Promise(r => setTimeout(r, left)); }
   culled.forEach(o => { o.frustumCulled = true; }); resize(); if (!params.has('hold')) await fit(tick); setupScroll(); bind(); initForm($('#enquiry'), { onSent: celebrate, sound });
-  const hash = location.hash.slice(1), at = sections.findIndex(s => s.id === hash); if (hash === 'front-door' || hash === 'enquire') toDoor(true); else if (hash === 'work') jump(work.glowing, true); else if (hash === 'after-you') jump(forest.best, true); else if (at > 0) jump(D.floorScroll(at, .2), true);
+  const hash = location.hash.slice(1), at = sections.findIndex(s => s.id === hash); if (hash === 'front-door' || hash === 'enquire') toDoor(true); else if (hash === 'work') jump(work.glowing, true); else if (hash === 'after-you') jump(forest.best, true); else if (hash === 'balloon-dog') jump($('#balloon-dog').offsetTop, true); else if (at > 0) jump(D.floorScroll(at, .2), true);
   cold(); booted = true; last = performance.now(); if (!params.has('hold')) requestAnimationFrame(loop);
   $('#ride').classList.add('open'); if (!calm && scrollY < 10) W.rooms[0].word.L.forEach((l, i) => { l.y.v = 1.5 + i * .35; l.y.s = 0; l.rz.kick((i % 2 ? 1 : -1) * 2); }); setTimeout(() => $('#ride').classList.add('gone'), 1200);
   if (params.has('hold')) physics(); else if (!navigator.connection?.saveData) setTimeout(physics, calm ? 0 : 1250);
@@ -77,7 +77,7 @@ let asked = false; const physics = () => { if (asked) return; asked = true; impo
 // no 3D on this machine: the same words, the same quiz and the same form, as a plain page
 function plain() {
   root.classList.add('no-gl'); $('#ride').classList.add('gone'); canvas.remove(); const go = el => el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
-  new Work($('#work'), { still: true }); new Forest($('#after-you'), { still: true }); $$('[data-floor]').forEach((b, i) => b.addEventListener('click', () => go(sections[i] || $('#work')))); pushBtn.addEventListener('click', () => go(sections[1])); $('[data-roof]').addEventListener('click', () => scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }));
+  new Work($('#work'), { still: true }); new Forest($('#after-you'), { still: true }); $$('[data-floor]').forEach((b, i) => b.addEventListener('click', () => go(sections[i] || $('#work')))); pushBtn.addEventListener('click', () => go(sections[1])); $('[data-roof]').addEventListener('click', () => scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' })); if (location.hash === '#balloon-dog') go($('#balloon-dog'));
   $$('[data-tint]').forEach(e => { e.style.setProperty('--t-ink', '#1a0c04'); e.style.setProperty('--t-bg', '#fff1d6'); }); sign.on = true; signEl.classList.add('on'); goods(); initForm($('#enquiry'), {}); initQuiz($('#quiz'), { calm: true, sound, take: r => { fill(r); go(signEl); } });
   soundButton(); const spin = () => { requestAnimationFrame(spin); letters.forEach(L => L.step(1 / 60)); stepPress(1 / 60); }; spin();
 }

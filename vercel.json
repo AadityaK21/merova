@@ -9,7 +9,8 @@
     { "source": "/services", "destination": "/#make", "permanent": false },
     { "source": "/about", "destination": "/#basement", "permanent": false },
     { "source": "/work", "destination": "/#work", "permanent": false },
-    { "source": "/work/:path((?!foundry/?$|after-you/?$).*)", "destination": "/#work", "permanent": false },
+    { "source": "/work/balloon-dog", "destination": "/work/balloon-dog/index.html", "permanent": false },
+    { "source": "/work/:path((?!foundry/?$|after-you/?$|balloon-dog(?:/.*)?$).*)", "destination": "/#work", "permanent": false },
     { "source": "/fit", "destination": "/", "permanent": false },
     { "source": "/(login|signup|account|forgot-password|reset-password)", "destination": "/contact", "permanent": false }
   ],

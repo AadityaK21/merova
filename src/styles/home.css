@@ -116,7 +116,15 @@ body.home { background: #ee8e0c; overflow-x: hidden; }
 .forest__stage > :is(h3, p, a, footer) { position: relative; z-index: 2; }
 .forest__word { margin-top: 8.4svh; font: 400 min(21vw, 21svh)/.86 Georgia, serif; letter-spacing: -.03em; pointer-events: none; } .forest.near .forest__word { font-family: 'Instrument Serif', Georgia, serif; }
 .forest__say { margin-top: auto; font-size: clamp(1.15rem, min(1.8vw, 3vh), 2rem); font-weight: 640; letter-spacing: -.02em; line-height: 1.15; text-wrap: balance; }
-.forest .btn { margin: 2.2svh 0 3.4svh; } .forest .papers { margin-top: 0; flex: none; } .forest .papers span { opacity: 1; }
+.forest .btn { margin: 2.2svh 0 7svh; } .forest .papers { margin-top: 0; flex: none; } .forest .papers span { opacity: 1; }
+
+/* the last floor: a balloon dog who is afraid of the cursor */
+.dog { --ink: #3a3f44; --btn: #2c3136; --btn-side: #b7bcc1; --btn-ink: #f4f6f7; position: relative; background: #eceef0; color: var(--ink); }
+.dog__stage { position: relative; min-height: 100vh; min-height: 100svh; overflow: clip; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.dog__pic { position: absolute; left: 50%; top: 46%; translate: -50% -50%; width: min(92vw, 118svh); height: auto; pointer-events: none; }
+.dog__word { position: relative; margin-top: 8.4svh; font-size: min(14vw, 12svh); line-height: .86; letter-spacing: -.03em; }
+.dog__say { position: relative; margin-top: auto; font-size: clamp(1.15rem, min(1.8vw, 3vh), 2rem); font-weight: 640; letter-spacing: -.02em; line-height: 1.15; text-wrap: balance; }
+.dog .btn { margin: 2.2svh 0 3.4svh; } .dog .papers { margin-top: 0; flex: none; }
 
 /* things shown to the browser once, too faint to see, while the doors are shut */
 .warm { position: fixed; inset: 0; z-index: 61; opacity: .004; overflow: hidden; pointer-events: none; }

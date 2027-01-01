@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const PAGES = ['index', 'contact', 'brand', 'privacy', 'terms', 'refund', 'shipping', 'delete-account', 'foundry', 'work/foundry', 'work/after-you', '404'];
+export const PAGES = ['index', 'contact', 'brand', 'privacy', 'terms', 'refund', 'shipping', 'delete-account', 'foundry', 'work/foundry', 'work/after-you', 'work/balloon-dog', '404'];
 const read = f => fs.readFileSync(path.resolve(import.meta.dirname, f), 'utf8');
 const attr = s => s.trim().replace(/&(?!\w+;)/g, '&amp;').replace(/"/g, '&quot;');
 // <!-- @head path | title | description | theme colour -->, <!-- @bar -->, <!-- @papers -->, <!-- @doc name -->

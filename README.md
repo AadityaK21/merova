@@ -51,7 +51,8 @@ npm run preview  # http://localhost:5181, the built site with the live security 
 | `src/ui/seam.js` | The header and floor buttons, cut into two colours along the edge of the floor going past. The second copy (`.under`) is only paint |
 | `src/ui/voices.js`, `src/ui/roll.worklet.js`, `src/ui/sound.js` | All sound. No recordings: each object is modelled as a struck material, and the ball's rolling is worked out live from its speed and the floor it's on |
 | `scripts/cut.mjs` | Merova Cut, the display typeface, drawn in code. Writes the web font and the 3D outlines |
-| `vercel.json` | Build settings, security headers, temporary redirects |
+| `wrangler.jsonc`, `worker/index.js` | How Cloudflare serves the site, and the small program that answers `/api/` and old `/work/` addresses |
+| `public/_headers`, `public/_redirects` | Security headers and temporary redirects |
 | `parked/` | The previous site: accounts, Razorpay, old pages, portfolio. Not deployed. |
 | `parked/building/` | The Merova Fit page, screens, logos and 3D shelf from this design. Not deployed. |
 
@@ -59,13 +60,13 @@ npm run preview  # http://localhost:5181, the built site with the live security 
 
 ## Access codes
 
-`/foundry` holds no prompt. The page sends the visitor's code to `api/foundry.js`, which returns the prompt only if the code is valid. The prompt and the code fingerprints are private Vercel settings, and without them the page stays closed. This repository is public, so keep the prompt file and the codes somewhere else.
+`/foundry` holds no prompt. The page sends the visitor's code to `api/foundry.js`, which returns the prompt only if the code is valid. The prompt and the code fingerprints are private settings at Cloudflare, and without them the page stays closed. This repository is public, so keep the prompt file and the codes somewhere else.
 
 ```powershell
 node scripts/codes.mjs ../foundry-private ../PROMPT.md 20   # 20 new codes, added to the ones already in that folder
 ```
 
-`codes.txt` in that folder lists the codes to hand out. `vercel.env` has the two settings, `FOUNDRY_CODES` and `FOUNDRY_PROMPT_BASE64`: import it in Vercel under Environment Variables as type Secret, for Production only. Preview deployments then stay closed. Don't make up your own codes: a word can be guessed. To cancel a code, delete its line from `codes.txt` and run the script again. New settings only take effect after a redeploy. `npm run dev` and `npm run preview` don't run `api/`, so there the page says codes can't be checked.
+`codes.txt` in that folder lists the codes to hand out. `cloudflare.env` has the settings, `FOUNDRY_CODES` and `FOUNDRY_PROMPT_BASE64`, cut into parts of at most 5 KB. Send them with `npx wrangler secret bulk ../foundry-private/cloudflare.env`, run by the owner. They take effect straight away. Don't make up your own codes: a word can be guessed. To cancel a code, delete its line from `codes.txt` and run the script again. `npm run dev` and `npm run preview` don't run `api/`, so there the page says codes can't be checked. `npm run cloud` runs the built site in Cloudflare's own engine, `api/` included.
 
 ## Check a change
 
@@ -103,12 +104,12 @@ node scripts/og.mjs                                    # re-photograph the share
 
 Nothing was deleted. The account pages, `api/payments.js`, the Supabase client, their tests and the old README with the full setup notes are in `parked/`.
 
-1. Move `parked/api/` back to `api/`. Vercel picks it up as a function. The environment variables are listed in `parked/README.md`.
+1. Move `parked/api/` back to `api/`. Send `/api/payments` to it in `worker/index.js`. The environment variables are listed in `parked/README.md`.
 2. Rebuild the account pages in the new design as root HTML files and add them to `PAGES` in `vite.config.js`.
-3. In `vercel.json`, remove the `/(login|signup|...)` redirect, add the Supabase address to `connect-src`, and restore the `no-store` headers from `parked/vercel.json`.
+3. Remove the `/login`, `/signup` and similar lines from `public/_redirects`, add the Supabase address to `connect-src` in `public/_headers`, and restore the `no-store` headers from `parked/vercel.json`.
 
 Until then those addresses redirect to `/contact`. Password-reset emails and payment request links that point at them will not work.
 
 ## Publishing
 
-Vercel builds this repository and `main` is the live site, so a push to `main` publishes. Commit and push only with the owner's approval. Changes to DNS, email, payments or hosting need approval too.
+Cloudflare Workers (free plan) builds this repository with `npm run build` and `npx wrangler deploy`. `main` is the live site, so a push to `main` publishes. Commit and push only with the owner's approval. Changes to DNS, email, payments or hosting need approval too.

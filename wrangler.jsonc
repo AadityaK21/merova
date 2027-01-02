@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "merova",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-15",
+  "compatibility_flags": ["nodejs_compat"],
+  // Files in dist/ are served free and without limit. Only the addresses in run_worker_first go through the worker, which has a daily limit.
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*", "/work/*", "!/work/foundry", "!/work/after-you", "!/work/balloon-dog", "!/work/balloon-dog/*"]
+  }
+}

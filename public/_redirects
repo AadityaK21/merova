@@ -1,0 +1,10 @@
+# Temporary redirects. Unknown addresses under /work/ are handled in worker/index.js.
+/services /#make 307
+/about /#basement 307
+/work /#work 307
+/fit / 307
+/login /contact 307
+/signup /contact 307
+/account /contact 307
+/forgot-password /contact 307
+/reset-password /contact 307
